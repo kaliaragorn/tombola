@@ -5329,21 +5329,42 @@ var __spreadValues = (a, b) => {
       clearTimeout(ovT);
       o.hidden = true;
     }
-  }, speak = function(t) {
-    if (!t || !voice || !window.speechSynthesis || (prefs().out==="cell") === display) return;
+  }, speak = function(t, plain) {
+    if (!t || !voice || (prefs().out==="cell") === display) return;
+    const ss = window.speechSynthesis;
+    if (!ss) { voiceHint(); note("Questo browser non ha la voce: apri la pagina in Chrome o Safari."); return; }
     try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(t);
+      const u = new SpeechSynthesisUtterance(t), p = prefs(), l = voices();
       u.lang = "it-IT";
-      const p=prefs(),v=voices().find(x=>x.name+' · '+x.lang===p.speaker)||voices().find(x=>/^it/i.test(x.lang));
-      if(v){u.voice=v;u.lang=v.lang}
-      u.rate=p.rate/100;u.volume=p.volume/100;u.pitch=p.pitch/100;
-      speechNote='Annuncio richiesto';
-      clearTimeout(speechT);
-      speechT=setTimeout(()=>{speechNote='Nessuna risposta dalla sintesi vocale. Premi Abilita audio sulla TV, o scegli «Questo telefono».';report();voiceHint()},5000);
-      u.onstart=()=>{clearTimeout(speechT);speechNote='Voce avviata';if(!screenNote)tip('');report();voiceHint()};
-      u.onerror=e=>{clearTimeout(speechT);if(['canceled','interrupted'].includes(e.error))return;speechNote=display?'Premi OK sulla TV per abilitare la voce':'Tocca Prova voce per abilitare l\'audio del telefono';if(display){tip(speechNote);$('tip').focus()}report();voiceHint()};
-      speechSynthesis.speak(u);
+      // Al secondo tentativo si lascia scegliere la voce al sistema.
+      const v = plain ? null : l.find(x => x.name+' · '+x.lang === p.speaker) || l.find(x => /^it/i.test(x.lang));
+      if (v) { u.voice = v; u.lang = v.lang.replace('_', '-'); }
+      u.rate = p.rate/100; u.volume = p.volume/100; u.pitch = p.pitch/100;
+      let started = false;
+      const mine = () => utter === u;
+      utter = u; // il riferimento evita che il browser scarti l'annuncio in corso
+      speechNote = 'Annuncio richiesto';
+      clearTimeout(speechT); clearTimeout(speakT);
+      const failed = () => {
+        if (!mine() || started) return;
+        if (!plain) return speak(t, true);
+        speechNote = display ? 'La TV non emette la voce. Premi Abilita audio sulla TV, o scegli «Questo telefono».' : 'Il telefono non emette la voce. Controlla volume multimediale e modalità silenziosa, poi tocca Prova voce.';
+        note(speechNote); report(); voiceHint();
+      };
+      u.onstart = () => { started = true; if (!mine()) return; clearTimeout(speechT); speechNote = 'Voce avviata'; if (display && !screenNote) tip(''); report(); voiceHint(); };
+      u.onerror = e => {
+        if (!mine() || ['canceled','interrupted'].includes(e.error)) return;
+        clearTimeout(speechT);
+        if (e.error !== 'not-allowed' && !plain) return speak(t, true);
+        speechNote = display ? 'Premi OK sulla TV per abilitare la voce' : 'Tocca Prova voce per abilitare l\'audio del telefono';
+        if (display) { tip(speechNote); $('tip').focus(); } else note(speechNote);
+        report(); voiceHint();
+      };
+      const start = () => { try { if (ss.resume) ss.resume(); ss.speak(u); } catch (e) {} speechT = setTimeout(failed, 3000); };
+      // cancel() seguito subito da speak() fa perdere l'annuncio su molti telefoni:
+      // si interrompe solo se serve, e si riparte dopo una breve pausa.
+      if (ss.speaking || ss.pending) { ss.cancel(); speakT = setTimeout(start, 150); }
+      else start();
     } catch (e) {
     }
   }, stopAuto = function() {
@@ -5745,7 +5766,7 @@ const colors=['red','deep','cell','sun','white','ball','idle'];
 const base={talk:false,out:'tv',wins:true,speaker:'',reading:'it',volume:100,rate:92,pitch:100,zoom:100,big:100,plain:false,anim:true,recent:true,awards:true,tools:true};
 function palette(i){const p={};colors.forEach((k,j)=>p[k]=themes[i][j+1]);return p}
 const prefs=()=>Object.assign({},base,palette(0),st.opts);
-let released=false,taking=false,tvVoices='',speechT=null,noteT=null,tipT=null,lastDraw=-1e4,pairTouched=false,unlocked=false;let lastAck=-1,ready=false,owner='',info={},speechNote='',screenNote='',command='',nonce='',lastSeen=0;
+let released=false,taking=false,tvVoices='',speechT=null,speakT=null,utter=null,unlockU=null,noteT=null,tipT=null,lastDraw=-1e4,pairTouched=false,unlocked=false;let lastAck=-1,ready=false,owner='',info={},speechNote='',screenNote='',command='',nonce='',lastSeen=0;
 const panes=[document.querySelector('.cols>div'),document.querySelector('.cols>div+div'),$('remote')];
 const tabs=Array.from(document.querySelectorAll('#nav button'));
 function tab(i){panes.forEach((p,j)=>p.hidden=i!==j);tabs.forEach((b,j)=>b.classList.toggle('active',i===j));window.scrollTo(0,0)}
@@ -5762,11 +5783,17 @@ const fields=Array.from(document.querySelectorAll('[data-opt]'));
 fields.forEach(e=>{
  const k=e.dataset.opt;
  e.oninput=()=>{if(e.type==='range')$('out'+k).textContent=e.value+'%'};
- e.onchange=()=>change({[k]:e.type==='checkbox'?e.checked:e.type==='range'?+e.value:e.value});
+ e.onchange=()=>change(k==='out'?{out:e.value,talk:true}:{[k]:e.type==='checkbox'?e.checked:e.type==='range'?+e.value:e.value});
 });
 $('defaults').onclick=()=>ask('Ripristinare colori, voce e schermo iniziali?',false,()=>save(s=>{s.opts={}}));
 // iOS concede la voce solo se la prima volta parte da un tocco.
-addEventListener('click',()=>{if(display||unlocked||prefs().out!=='cell'||!prefs().talk||!window.speechSynthesis)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},true);
+addEventListener('click',e=>{
+ if(display||unlocked||prefs().out!=='cell'||!prefs().talk||!window.speechSynthesis)return;
+ unlocked=true;
+ // I pulsanti della voce parlano gia' dentro il tocco: sbloccano da soli.
+ if(e.target.closest&&e.target.closest('[data-do]'))return;
+ try{unlockU=new SpeechSynthesisUtterance('.');unlockU.lang='it-IT';unlockU.volume=0;speechSynthesis.speak(unlockU)}catch(x){}
+},true);
 function lum(c){return [1,3,5].reduce((a,n,i)=>{let x=parseInt(c.slice(n,n+2),16)/255;return a+[.2126,.7152,.0722][i]*(x<=.04?x/12.92:Math.pow((x+.055)/1.055,2.4))},0)}
 const ink=c=>lum(c)>.179?'#080808':'#ffffff';
 function styleTV(){
@@ -5814,7 +5841,7 @@ function execute(before){
 function vocal(k,text){
  if(k==='test')speak('Prova voce. Quarantasette!');
  if(k==='repeat'&&st.n.length)say(st.n[st.n.length-1]);
- if(k==='mute'&&window.speechSynthesis){clearTimeout(speechT);speechSynthesis.cancel();speechNote='Voce interrotta'}
+ if(k==='mute'&&window.speechSynthesis){clearTimeout(speechT);clearTimeout(speakT);utter=null;speechSynthesis.cancel();speechNote='Voce interrotta'}
  if(k==='read')speak(text);
 }
 async function fullTV(){
@@ -5850,7 +5877,7 @@ function voiceList(){
 }
 function voiceHint(){
  if(display)return;
- $('speechInfo').textContent=prefs().out==='cell'?(window.speechSynthesis?speechNote||'La voce esce da questo telefono: tienilo acceso e alza il volume.':'Questo telefono non ha la sintesi vocale.'):info.speech||'Se la TV resta muta, premi una volta Abilita audio sulla TV.';
+ $('speechInfo').textContent=prefs().out==='cell'?(window.speechSynthesis?(voices().length&&!voices().some(v=>/^it/i.test(v.lang))?'Nessuna voce italiana su questo telefono: installala dalle impostazioni di sintesi vocale. ':'')+(speechNote||'La voce esce da questo telefono: alza il volume multimediale e togli la modalità silenziosa.'):'Questo browser non ha la voce: apri la pagina in Chrome o Safari.'):info.speech||'Se la TV resta muta, premi una volta Abilita audio sulla TV.';
 }
 function feedback(o){
  info=o;tvSeen=Date.now();lastAck=o.rev;
