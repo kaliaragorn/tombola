@@ -5330,6 +5330,7 @@ var __spreadValues = (a, b) => {
       o.hidden = true;
     }
   }, speak = function(t, plain) {
+    if (display && ttsDead) return;
     if (!t || !voice || (prefs().out==="cell") === display) return;
     const ss = window.speechSynthesis;
     if (!ss) { voiceHint(); note("Questo browser non ha la voce: apri la pagina in Chrome o Safari."); return; }
@@ -5348,6 +5349,7 @@ var __spreadValues = (a, b) => {
       const failed = () => {
         if (!mine() || started) return;
         if (!plain) return speak(t, true);
+        if (display && okPressed) { ttsFail(); return; }
         speechNote = display ? 'La TV non emette la voce. Premi Abilita audio sulla TV, o scegli «Questo telefono».' : 'Il telefono non emette la voce. Controlla volume multimediale e modalità silenziosa, poi tocca Prova voce.';
         note(speechNote); report(); voiceHint();
       };
@@ -5356,8 +5358,9 @@ var __spreadValues = (a, b) => {
         if (!mine() || ['canceled','interrupted'].includes(e.error)) return;
         clearTimeout(speechT);
         if (e.error !== 'not-allowed' && !plain) return speak(t, true);
+        if (display && (e.error !== 'not-allowed' || okPressed)) { ttsFail(); return; }
         speechNote = display ? 'Premi OK sulla TV per abilitare la voce' : 'Tocca Prova voce per abilitare l\'audio del telefono';
-        if (display) { tip(speechNote); $('tip').focus(); } else note(speechNote);
+        if (display) { tip(speechNote, 15000); voiceTip = true; $('tip').focus(); } else note(speechNote);
         report(); voiceHint();
       };
       const start = () => { try { if (ss.resume) ss.resume(); ss.speak(u); } catch (e) {} speechT = setTimeout(failed, 3000); };
@@ -5766,7 +5769,7 @@ const colors=['red','deep','cell','sun','white','ball','idle'];
 const base={talk:false,out:'tv',wins:true,speaker:'',reading:'it',volume:100,rate:92,pitch:100,zoom:100,big:100,plain:false,anim:true,recent:true,awards:true,tools:true};
 function palette(i){const p={};colors.forEach((k,j)=>p[k]=themes[i][j+1]);return p}
 const prefs=()=>Object.assign({},base,palette(0),st.opts);
-let released=false,taking=false,tvVoices='',speechT=null,speakT=null,utter=null,unlockU=null,noteT=null,tipT=null,lastDraw=-1e4,pairTouched=false,unlocked=false;let lastAck=-1,ready=false,owner='',info={},speechNote='',screenNote='',command='',nonce='',lastSeen=0;
+let released=false,taking=false,tvVoices='',speechT=null,speakT=null,ttsDead=false,okPressed=false,voiceTip=false,deadSeen=false,utter=null,unlockU=null,noteT=null,tipT=null,lastDraw=-1e4,pairTouched=false,unlocked=false;let lastAck=-1,ready=false,owner='',info={},speechNote='',screenNote='',command='',nonce='',lastSeen=0;
 const panes=[document.querySelector('.cols>div'),document.querySelector('.cols>div+div'),$('remote')];
 const tabs=Array.from(document.querySelectorAll('#nav button'));
 function tab(i){panes.forEach((p,j)=>p.hidden=i!==j);tabs.forEach((b,j)=>b.classList.toggle('active',i===j));window.scrollTo(0,0)}
@@ -5804,14 +5807,21 @@ function styleTV(){
  t.classList.toggle('plain',p.plain);
  $('tl').hidden=!p.recent;$('tp').hidden=!p.awards;showTools();
  if(voice&&(!p.talk||(p.out==='cell')===display)&&window.speechSynthesis)speechSynthesis.cancel();
- voice=p.talk;$('voice').textContent=voice?'Prova voce':'Abilita audio';
+ voice=p.talk;
+ if(display){$('voice').hidden=ttsDead||p.out==='cell';if(voiceTip&&!ttsDead&&(p.out==='cell'||!p.talk))tip('')}
+ $('voice').textContent=voice?'Prova voce':'Abilita audio';
  fields.forEach(e=>{const k=e.dataset.opt;if(e.type==='checkbox')e.checked=p[k];else if(e.type!=='range'||document.activeElement!==e)e.value=p[k];if(e.type==='range')e.oninput()});
  $('preview').style.background=p.red;
  $('preview').innerHTML=[[p.cell,p.idle,16],[p.sun,ink(p.sun),47],[p.ball,ink(p.ball),90]].map(a=>'<b style="background:'+esc(a[0])+';color:'+esc(a[1])+'">'+a[2]+'</b>').join('');
  $('contrast').textContent=[[p.cell,p.idle],[p.red,p.white],[p.deep,p.white],[p.deep,p.sun],[p.red,p.sun]].some(a=>{let x=lum(a[0]),y=lum(a[1]);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)<3})?'Attenzione, alcuni colori sono poco leggibili.':'';
 }
 function voices(){try{return speechSynthesis.getVoices()}catch(e){return []}}
-function tip(msg,ms){clearTimeout(tipT);$('tip').hidden=!msg;$('tip').textContent=msg;if(ms)tipT=setTimeout(()=>tip(''),ms)}
+function tip(msg,ms){clearTimeout(tipT);voiceTip=false;$('tip').hidden=!msg;$('tip').textContent=msg;if(ms)tipT=setTimeout(()=>tip(''),ms)}
+// La TV dichiara la sintesi vocale ma non la fa funzionare: si smette di chiedere OK.
+function ttsFail(){
+ ttsDead=true;clearTimeout(speechT);speechNote='Questa TV non riesce a parlare: scegli «Questo telefono».';
+ tip('Questa TV non riesce a parlare. La voce può uscire dal telefono.',6000);voiceTip=true;styleTV();report();
+}
 function note(msg){if(display)return;$('note').hidden=false;$('note').textContent=msg;clearTimeout(noteT);noteT=setTimeout(()=>$('note').hidden=true,4000)}
 // Senza telefono collegato i comandi locali restano sempre disponibili.
 function showTools(){$('tools').hidden=display&&!!owner&&!prefs().tools}
@@ -5819,7 +5829,7 @@ function voiceNames(){return voices().map(v=>v.name+' · '+v.lang).slice(0,100)}
 function voiceKey(){const l=voiceNames();return l.length+':'+l.join('').length}
 function report(withVoices){
  if(!isHost()||rolling)return;
- const o={t:'ack',rev:st.rev,n:st.n.length,owner,speech:window.speechSynthesis?speechNote:'Questa TV non ha la sintesi vocale: scegli «Questo telefono».',screen:screenNote||(document.fullscreenElement?'Schermo intero attivo':'Vista browser'),qr:!$('pair').hidden};
+ const o={t:'ack',rev:st.rev,n:st.n.length,owner,dead:ttsDead,speech:window.speechSynthesis?speechNote:'Questa TV non ha la sintesi vocale: scegli «Questo telefono».',screen:screenNote||(document.fullscreenElement?'Schermo intero attivo':'Vista browser'),qr:!$('pair').hidden};
  // L'elenco delle voci pesa: si manda solo a chi non lo ha gia'.
  if(withVoices===true){o.voices=voiceNames();o.vk=voiceKey()}
  send(o);
@@ -5839,6 +5849,7 @@ function execute(before){
  vocal(k,a.text);
 }
 function vocal(k,text){
+ if(k==='test'&&display)ttsDead=false;
  if(k==='test')speak('Prova voce. Quarantasette!');
  if(k==='repeat'&&st.n.length)say(st.n[st.n.length-1]);
  if(k==='mute'&&window.speechSynthesis){clearTimeout(speechT);clearTimeout(speakT);utter=null;speechSynthesis.cancel();speechNote='Voce interrotta'}
@@ -5849,7 +5860,7 @@ async function fullTV(){
  catch(e){screenNote='Premi OK sulla TV per lo schermo intero';tip(screenNote);$('tip').focus()}
  report()
 }
-$('tip').onclick=()=>{tip('');if(screenNote)fullTV();if(voice)speak('Voce pronta')};
+$('tip').onclick=()=>{okPressed=true;tip('');if(screenNote)fullTV();if(voice)speak('Voce pronta')};
 document.addEventListener('fullscreenchange',()=>{screenNote='';report()});
 function act(k){
  const text=k==='read'?$('msg').value.trim():'';
@@ -5880,6 +5891,8 @@ function voiceHint(){
  $('speechInfo').textContent=prefs().out==='cell'?(window.speechSynthesis?(voices().length&&!voices().some(v=>/^it/i.test(v.lang))?'Nessuna voce italiana su questo telefono: installala dalle impostazioni di sintesi vocale. ':'')+(speechNote||'La voce esce da questo telefono: alza il volume multimediale e togli la modalità silenziosa.'):'Questo browser non ha la voce: apri la pagina in Chrome o Safari.'):info.speech||'Se la TV resta muta, premi una volta Abilita audio sulla TV.';
 }
 function feedback(o){
+ if(o.dead&&!deadSeen&&prefs().out==='tv'&&prefs().talk)note('La TV non riesce a parlare: in Regia TV scegli «Questo telefono».');
+ deadSeen=!!o.dead;
  info=o;tvSeen=Date.now();lastAck=o.rev;
  if(o.voices){tvNames=o.voices;tvVoices=o.vk}
  voiceList();voiceHint();
@@ -5898,6 +5911,7 @@ function feedback(o){
   $('toCmd').onclick=()=>{if(display&&owner){tip('Regia attiva sul telefono',4000);return}go(display?'comandi':'r='+code)};
   $('toTv').onclick=()=>{stopAuto();go(display?'tv':'anteprima');$('pair').hidden=true;$('tools').hidden=false};
   $('voice').onclick=()=>{
+    okPressed=true;
     const p={talk:true,out:'tv'};
     if(owner)send({t:'wish',to:owner,p});else change(p);
     st.opts=Object.assign(prefs(),p);voice=true;speak('Voce pronta');
