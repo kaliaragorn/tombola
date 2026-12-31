@@ -271,13 +271,15 @@ dialog input{border-color:#c98d96;margin-top:12px}
 #swatches i{display:block;height:8px;border-radius:5px;width:50%;margin:4px auto}
 #preview{display:flex;align-items:center;justify-content:center;gap:10px;padding:18px;border-radius:15px;margin-top:12px}
 #preview b{padding:10px;border-radius:10px;font-size:24px}
+#tv{color:var(--white)}
 #tv .c:not(.last):not(.d){color:var(--idle,#fff)}
 #tv #ti{color:inherit}#tv #tn,#tv .c.last{background:var(--ball);color:var(--ballink)}
 #tv #ov h2{color:inherit}#ov p{overflow-wrap:anywhere;max-width:95%}
 #tv #tools.off{opacity:0}
 #tv.plain .slab,#tv.plain .c{font-family:Rubik,sans-serif;font-weight:700}
-#tv #tb .c{font-size:min(calc(5.2vh * var(--zoom,1)),calc(3vw * var(--zoom,1)))}
-#tv #tn{font-size:min(calc(18vh * var(--big,1)),calc(14vw * var(--big,1)))}
+#tv #tb .c{font-size:calc(5.2vh * var(--zoom,1));font-size:min(calc(5.2vh * var(--zoom,1)),calc(3vw * var(--zoom,1)))}
+#tv #tn{font-size:calc(18vh * var(--big,1));font-size:min(calc(18vh * var(--big,1)),calc(14vw * var(--big,1)))}
+#note{position:fixed;left:16px;right:16px;bottom:20px;z-index:20;max-width:520px;margin:auto;padding:14px 16px;border-radius:12px;background:#ffda74;color:#131c26;font-weight:700;text-align:center}
 #tip{position:absolute;bottom:3vh;left:5%;width:90%;z-index:8;padding:18px;background:#101722;color:white;font-size:3vh;text-align:center;border-radius:14px}
 @media(max-width:520px){#cmd h1{font-size:26px}#cn{width:84px;height:84px;font-size:43px}#cmd button{padding:8px 10px}#cb{--g:5px}#cmd #toTv{font-size:13px}#cmd .pz button{font-size:14px}}
 </style>
@@ -286,7 +288,8 @@ dialog input{border-color:#c98d96;margin-top:12px}
 <details open><summary>Voce della TV</summary>
 <label class="ck"><input type="checkbox" data-opt="talk">Attiva la voce</label>
 <p class="hint" id="speechInfo"></p>
-<label>Voce disponibile sul televisore<select id="voices" data-opt="speaker"><option value="">Automatica · italiano</option></select></label>
+<label>Da dove esce la voce<select data-opt="out"><option value="tv">Televisore</option><option value="cell">Questo telefono</option></select></label>
+<label>Voce da usare<select id="voices" data-opt="speaker"><option value="">Automatica · italiano</option></select></label>
 <label>Annuncio<select data-opt="reading"><option value="it">Numero e significato italiano</option><option value="nap">Numero e smorfia napoletana</option><option value="num">Solo numero</option></select></label>
 <div class="f" id="sliders"></div>
 <label class="ck"><input type="checkbox" data-opt="wins">Annuncia i vincitori</label>
@@ -297,9 +300,9 @@ dialog input{border-color:#c98d96;margin-top:12px}
 <details open><summary>Tabellone e schermo</summary>
 <div id="screenOpts"></div>
 <div class="row"><button data-do="full">Schermo intero</button><button data-do="exit">Esci da intero</button></div>
-<div class="row"><button data-do="qr">Mostra QR</button><button data-do="close">Torna al tabellone</button></div>
+<div class="row"><button data-do="qr">Mostra QR</button><button data-do="reload">Ricarica pagina TV</button><button data-do="close">Torna al tabellone</button></div>
 <p class="hint" id="screenInfo"></p></details>
-<details open><summary>Collegamento</summary><p id="diag"></p><div class="row"><button id="handover">Cedi regia</button><button id="retry">Risincronizza</button><button id="defaults">Ripristina stile e voce</button></div></details>
+<details open><summary>Collegamento</summary><p id="diag"></p><div class="row"><button id="takeover" hidden>Prendi la regia</button><button id="handover">Cedi regia</button><button id="retry">Risincronizza</button><button id="defaults">Ripristina stile e voce</button></div></details>
 </div>
 <div class="cols">
     <div>
@@ -385,9 +388,9 @@ dialog input{border-color:#c98d96;margin-top:12px}
 #px{margin-top:3vh;font-size:2.4vh}
 @media(orientation:portrait){#pair{flex-direction:column}#qr{width:60vw;max-width:none}.pt{margin:24px 0 0;font-size:16px}.pt h2{font-size:32px}#pc{font-size:40px}#px{font-size:16px}}
 .tools{position:absolute;right:1vw;top:1vh;display:flex;z-index:3;transition:opacity .3s}
-.tools.off{opacity:0}
+.tools.off{opacity:0;pointer-events:none}
 .tools:focus-within{opacity:1}
-.tools button{margin-left:8px;font-size:15px;background:#fff;color:var(--ink)}
+.tools button{margin-left:8px;font-size:15px;background:#fff;color:#222}
 @media(orientation:portrait){#tv{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:64px 16px 16px;font-size:15px;overflow:auto}#tb{height:44vh}#tn{width:24vh;height:24vh;max-width:none;max-height:none;font-size:12vh}}
 </style>
 <div id="tv" hidden><button id="tip" hidden></button>
@@ -403,6 +406,7 @@ dialog input{border-color:#c98d96;margin-top:12px}
   <div class="tools" id="tools"><button id="qrb">Codice</button><button id="voice">Voce</button><button id="full">Schermo intero</button><button id="toCmd">Comandi</button></div>
 </div>
 
+<div id="note" role="status" hidden></div>
 <dialog id="dlg"><p id="dt" style="font-size:18px;font-weight:700"></p><input id="dn" autocomplete="off" aria-label="Nome del vincitore" placeholder="Nome (più nomi con la virgola)"><div class="row"><button id="dx">Annulla</button><button id="dy" class="go">Conferma</button></div></dialog>
 
 <script>
@@ -5121,54 +5125,70 @@ var __spreadValues = (a, b) => {
   return a;
 };
 {
-  let take2 = function(s) {
+  let take = function(s) {
     if (!s || !Array.isArray(s.n) || !(s.rev > st.rev)) return;
     st = __spreadValues(__spreadValues({}, fresh()), s);
     keep();
-    render2();
-  }, save2 = function(f) {
-    if(!display&&(!ready||Date.now()-tvSeen>7500)){stopAuto2();styleTV();status2();return}
+    render();
+  }, save = function(f) {
+    if(!display&&(!ready||Date.now()-tvSeen>7500)){stopAuto();render();status();note("Non inviato: la TV non risponde. Riprova tra poco.");return false}
+    const was=st.n.length,ws=st.show&&st.show.id;
     f(st);
     st.rev++;
     keep();
     send({ t: "s", s: st });
-    render2();status2();
-  }, status2 = function() {
+    render();status();
+    // Voce emessa da questo dispositivo: telefono, oppure regia locale sulla TV.
+    if(!isHost()){
+      if(st.n.length===was+1){const v=st.n[was];setTimeout(()=>{if(st.n[st.n.length-1]===v)say(v)},display?0:950)}
+      else if(st.show&&st.show.id!==ws&&prefs().wins)speak(st.show.t+"! "+st.show.w);
+    }
+    return true;
+  }, status = function() {
     const on = up.length > 0;
     const alive=Date.now()-tvSeen<7500;
-    if(!alive&&!display){ready=false;stopAuto2()}
+    if(!alive&&!display){ready=false;stopAuto()}
     const ok=ready&&alive&&lastAck===st.rev;
     const label=released?"Ceduta":display?"Locale":!alive?"Attesa TV":!ready?"Occupata":!ok?"Invio…":info.qr?"QR attivo":"TV ✓ "+info.n;
     $("sync").textContent=label;
     $("sync").style.color=ok?"#8ce6c2":"#ffda74";
-    $("link").textContent=code+" · "+(released?"Regia ceduta. Ricarica per rientrare.":ok?"TV sincronizzata":!ready&&alive?"Altra regia attiva":label);
+    $("link").textContent=code+" · "+(released?"Regia ceduta":ok?"TV sincronizzata":!ready&&alive?"Altra regia attiva":label);
     $("handover").hidden=display||!ok;
+    $("takeover").hidden=display||!(released||alive&&!ready);
+    $("takeover").textContent=released?"Riprendi la regia":"Prendi la regia";
     $("diag").textContent="Stanza "+code+" · "+up.length+"/2 broker · revisione "+st.rev+" · conferma TV "+(lastAck<0?"—":lastAck);
     for(const el of document.querySelectorAll('#cmd button,#cmd input,#cmd select')){
-      if(el.closest('#nav')||['retry','toTv'].includes(el.id))continue;
+      if(el.closest('#nav')||['retry','toTv','takeover','msg','chk'].includes(el.id)||el===document.activeElement&&/^(text|number|range|color)$/.test(el.type))continue;
       el.disabled=(el.id==='auto'&&!display&&!au&&(!ok||info.qr))||(!display&&!ready)||(el.id==='draw'&&st.n.length>=90)||(el.id==='undo'&&!st.n.length);
     }
     $("ps").textContent = !window.crypto || !crypto.subtle ? "Questa pagina va aperta da un indirizzo https" : on ? "In attesa del telefono" : "Mi collego…";
-  }, dial2 = function(host, port) {
+  }, dial = function(host, port) {
     const c = new Paho.Client(host, port, "/mqtt", "tmb" + Math.random().toString(36).slice(2, 14));
+    let gone = false;
     const drop = () => {
+      if (gone) return;
+      gone = true;
       const i = up.indexOf(c);
       if (i >= 0) up.splice(i, 1);
-      status2();
-      setTimeout(() => dial2(host, port), 4e3);
+      status();
+      setTimeout(() => dial(host, port), c.quick ? 100 : 4e3);
     };
     c.onConnectionLost = drop;
     c.onMessageArrived = got;
     try {
-      c.connect({ useSSL: SSL, timeout: 8, keepAliveInterval: 25, cleanSession: true, onFailure: drop, onSuccess: () => c.subscribe(topic, { onSuccess: () => {
-        up.push(c);
-        status2();
-        hello();
-      } }) });
+      c.connect({ useSSL: SSL, timeout: 8, keepAliveInterval: 25, cleanSession: true, onFailure: drop, onSuccess: () => c.subscribe(topic, {
+        timeout: 8,
+        onFailure: () => { try { c.disconnect(); } catch (e) { drop(); } },
+        onSuccess: () => {
+          up.push(c);
+          status();
+          hello();
+        }
+      }) });
     } catch (e) {
       drop();
     }
-  }, prizes2 = function() {
+  }, prizes = function() {
     const p = pot();
     let used = 0, sum = 0;
     const l = PZ.map(([k, name]) => {
@@ -5182,23 +5202,26 @@ var __spreadValues = (a, b) => {
     t.a = Math.max(0, p - used);
     t.q = Math.max(0, 100 - sum);
     return l.filter((x) => x.q > 0 || x.k === "tombola");
-  }, rnd2 = function(m) {
+  }, rnd = function(m) {
     const u = new Uint32Array(1), lim = 4294967296 - 4294967296 % m;
     do
       crypto.getRandomValues(u);
     while (u[0] >= lim);
     return u[0] % m;
-  }, draw2 = function() {
+  }, draw = function() {
+    // Evita che un doppio tocco estragga due numeri.
+    if (performance.now() - lastDraw < 1000) return;
     const left = [];
     for (let i = 1; i <= 90; i++) if (!st.n.includes(i)) left.push(i);
-    if (!left.length) return stopAuto2();
-    const v = left[rnd2(left.length)];
-    save2((s) => {
+    if (!left.length) return stopAuto();
+    const v = left[rnd(left.length)];
+    lastDraw = performance.now();
+    save((s) => {
       s.n.push(v);
       s.show = null;
       s.msg = "";
     });
-  }, render2 = function() {
+  }, render = function() {
     styleTV();
     $("history").textContent=st.n.length?"In ordine di uscita · "+st.n.join("  ·  "):"";
 
@@ -5215,7 +5238,7 @@ var __spreadValues = (a, b) => {
     $("mBag").className = bag ? "on" : "";
     $("mh").textContent = bag ? "Tocca sul tabellone il numero che hai pescato. Per toglierne uno, toccalo di nuovo." : "I numeri li sorteggia l'app. Il tabellone qui sotto serve solo per guardare.";
     paint("cb", n);
-    $("cp").innerHTML = prizes2().map((p) => '<div class="pz"><div><b>'.concat(p.name).concat(p.a ? " " + eur(p.a) : "", "</b><small>").concat(p.w.length ? esc(p.w.join(", ")) + (p.w.length > 1 && p.a ? " (" + eur(p.a / p.w.length) + " a testa)" : "") : "Ancora da vincere", "</small></div>").concat(p.w.length ? '<button data-clr="'.concat(p.k, '">Togli</button><button data-win="').concat(p.k, '">Modifica</button>') : '<span></span><button class="'.concat(cur() && cur().k === p.k ? "go" : "", '" data-win="').concat(p.k, '">Assegna</button>'), "</div>")).join("");
+    $("cp").innerHTML = prizes().map((p) => '<div class="pz"><div><b>'.concat(p.name).concat(p.a ? " " + eur(p.a) : "", "</b><small>").concat(p.w.length ? esc(p.w.join(", ")) + (p.w.length > 1 && p.a ? " (" + eur(p.a / p.w.length) + " a testa)" : "") : "Ancora da vincere", "</small></div>").concat(p.w.length ? '<button data-clr="'.concat(p.k, '">Togli</button><button data-win="').concat(p.k, '">Modifica</button>') : '<span></span><button class="'.concat(cur() && cur().k === p.k ? "go" : "", '" data-win="').concat(p.k, '">Assegna</button>'), "</div>")).join("");
     val("cards", st.cards || "");
     val("price", st.price || "");
     val("smo", st.smorfia);
@@ -5223,9 +5246,9 @@ var __spreadValues = (a, b) => {
     PZ.forEach(([k]) => {
       if (k !== "tombola") val("p-" + k, st.pct[k]);
     });
-    check2();
-    tv2();
-  }, tv2 = function() {
+    check();
+    tv();
+  }, tv = function() {
     const l = st.n[st.n.length - 1] || null, isNew = shown !== null && l && l !== shown.l && st.n.length > shown.c;
     shown = { l, c: st.n.length };
     if(isNew&&isHost())$("pair").hidden=true;
@@ -5233,7 +5256,7 @@ var __spreadValues = (a, b) => {
       clearInterval(rolling);
       rolling = null;
       if (still || !prefs().anim) {
-        tvPaint2(true);
+        tvPaint(true);
       } else {
         let i = 0;
         $("ts").textContent = "";
@@ -5242,17 +5265,17 @@ var __spreadValues = (a, b) => {
           if (++i > 11) {
             clearInterval(rolling);
             rolling = null;
-            tvPaint2(true);
+            tvPaint(true);
           } else $("tn").textContent = 1 + Math.floor(Math.random() * 90);
         }, 75);
       }
     } else if (!rolling || !isTv() || !l) {
       clearInterval(rolling);
       rolling = null;
-      tvPaint2(false);
+      tvPaint(false);
     }
-    overlay2();
-  }, tvPaint2 = function(fx) {
+    overlay();
+  }, tvPaint = function(fx) {
     const n = st.n, l = n[n.length - 1];
     paint("tb", n);
     $("tn").textContent = l || "–";
@@ -5261,17 +5284,17 @@ var __spreadValues = (a, b) => {
       $("tn").classList.remove("pop");
       void $("tn").offsetWidth;
       $("tn").classList.add("pop");
-      } say(l);
+      } if(isHost())say(l);
     }
     $("ts").textContent = l ? st.smorfia ? SM[l - 1][0] : "" : "Si comincia!";
     $("ti").textContent = l && st.smorfia && SM[l - 1][0] !== SM[l - 1][1] ? SM[l - 1][1] : "";
     $("tl").innerHTML = n.slice(-6, -1).reverse().map((x, i) => '<span style="opacity:'.concat(1 - i * 0.13, '">').concat(x, "</span>")).join("");
     const c = cur();
-    $("tp").innerHTML = prizes2().map((p) => '<div class="'.concat(p.w.length ? "won" : c && c.k === p.k ? "cur" : "", '"><b>').concat(p.name, "</b><i>").concat(p.w.length ? esc(p.w.join(", ")) : c && c.k === p.k ? "si gioca ora" : "", "</i><span>").concat(p.a ? eur(p.a) : "", "</span></div>")).join("");
+    $("tp").innerHTML = prizes().map((p) => '<div class="'.concat(p.w.length ? "won" : c && c.k === p.k ? "cur" : "", '"><b>').concat(p.name, "</b><i>").concat(p.w.length ? esc(p.w.join(", ")) : c && c.k === p.k ? "si gioca ora" : "", "</i><span>").concat(p.a ? eur(p.a) : "", "</span></div>")).join("");
     $("tc").innerHTML = "Usciti <b>".concat(n.length, "</b> su 90");
-    clock2();
-    if(isHost())requestAnimationFrame(report);
-  }, clock2 = function() {
+    clock();
+    if(isHost())setTimeout(report,0);
+  }, clock = function() {
     const d = /* @__PURE__ */ new Date(), e = $("tm"), p = pot();
     let t = p ? "Montepremi <b>".concat(eur(p), "</b>") : "";
     if (st.mid && d.getMonth() === 11 && d.getDate() === 31) {
@@ -5279,7 +5302,7 @@ var __spreadValues = (a, b) => {
       t = "Al ".concat(d.getFullYear() + 1, " <b>").concat(z(Math.floor(s / 3600)), ":").concat(z(Math.floor(s / 60) % 60), ":").concat(z(s % 60), "</b>");
     } else if (st.mid && d.getMonth() === 0 && d.getDate() === 1 && d.getHours() < 1) t = "<b>Buon anno!</b>";
     if (e.innerHTML !== t) e.innerHTML = t;
-  }, overlay2 = function() {
+  }, overlay = function() {
     const o = $("ov"), s = st.show;
     if(!s&&!st.msg){o.hidden=true;clearTimeout(ovT);return}
     if (st.msg) {
@@ -5297,7 +5320,7 @@ var __spreadValues = (a, b) => {
       o.className = "";
       $("oh").textContent = s.t + "!";
       $("op").textContent = s.w;
-      if (isTv() && prefs().wins) speak2(s.t + "! " + s.w);
+      if (isHost() && prefs().wins) speak(s.t + "! " + s.w);
       clearTimeout(ovT);
       ovT = setTimeout(() => {
         if (!st.msg) o.hidden = true;
@@ -5306,8 +5329,8 @@ var __spreadValues = (a, b) => {
       clearTimeout(ovT);
       o.hidden = true;
     }
-  }, speak2 = function(t) {
-    if (!display || !voice || !window.speechSynthesis) return;
+  }, speak = function(t) {
+    if (!t || !voice || !window.speechSynthesis || (prefs().out==="cell") === display) return;
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(t);
@@ -5316,41 +5339,44 @@ var __spreadValues = (a, b) => {
       if(v){u.voice=v;u.lang=v.lang}
       u.rate=p.rate/100;u.volume=p.volume/100;u.pitch=p.pitch/100;
       speechNote='Annuncio richiesto';
-      u.onstart=()=>{speechNote='Voce avviata';if(!screenNote)tip('');report()};
-      u.onerror=e=>{if(['canceled','interrupted'].includes(e.error))return;speechNote='Premi OK sulla TV per abilitare la voce';tip(speechNote);$('tip').focus();report()};
+      clearTimeout(speechT);
+      speechT=setTimeout(()=>{speechNote='Nessuna risposta dalla sintesi vocale. Premi Abilita audio sulla TV, o scegli «Questo telefono».';report();voiceHint()},5000);
+      u.onstart=()=>{clearTimeout(speechT);speechNote='Voce avviata';if(!screenNote)tip('');report();voiceHint()};
+      u.onerror=e=>{clearTimeout(speechT);if(['canceled','interrupted'].includes(e.error))return;speechNote=display?'Premi OK sulla TV per abilitare la voce':'Tocca Prova voce per abilitare l\'audio del telefono';if(display){tip(speechNote);$('tip').focus()}report();voiceHint()};
       speechSynthesis.speak(u);
     } catch (e) {
     }
-  }, stopAuto2 = function() {
+  }, stopAuto = function() {
     clearInterval(au);
     au = null;
     $("auto").textContent = "Automatico";
     $("auto").className = "";
-  }, startAuto2 = function() {
+  }, startAuto = function() {
     clearInterval(au);
-    au = setInterval(()=>{if(!display&&(!ready||lastAck!==st.rev||Date.now()-tvSeen>7500||info.qr))stopAuto2();else draw2()},$("secs").value*1000);
+    au = setInterval(()=>{if(!display&&(!ready||Date.now()-tvSeen>7500||info.qr))stopAuto();else if(display||lastAck===st.rev)draw()},$("secs").value*1000);
+    wake();
     $("auto").textContent = "Ferma";
     $("auto").className = "on";
-  }, ask2 = function(t, name, f) {
+  }, ask = function(t, name, f) {
     $("dt").textContent = t;
     $("dn").hidden = name === false;
     $("dn").value = name || "";
     yes = f;
     if($("dlg").showModal)$("dlg").showModal();else $("dlg").setAttribute("open","");
     if (name !== false) $("dn").focus();
-  }, check2 = function() {
+  }, check = function() {
     const a = [...new Set(($("chk").value.match(/\d+/g) || []).map(Number))], bad = a.filter((x) => x < 1 || x > 90), no = a.filter((x) => x > 0 && x < 91 && !st.n.includes(x));
     $("chr").textContent = !a.length ? "" : bad.length ? "Fuori dal tabellone: ".concat(bad.join(", ")) : no.length ? "Non ancora usciti: ".concat(no.join(", ")) : "Tutti usciti (".concat(a.length, ")");
-  }, view2 = function() {
+  }, view = function() {
     const t = isTv();
     $("tv").hidden = !t;
     $("cmd").hidden = t;
+    document.body.style.background = t ? "" : "#121923";
     if (t) {
-      tvPaint2(false);
+      tvPaint(false);
       wake();
     }
   };
-  var take = take2, save = save2, status = status2, dial = dial2, prizes = prizes2, rnd = rnd2, draw = draw2, render = render2, tv = tv2, tvPaint = tvPaint2, clock = clock2, overlay = overlay2, speak = speak2, stopAuto = stopAuto2, startAuto = startAuto2, ask = ask2, check = check2, view = view2;
   const $ = (i) => document.getElementById(i);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   const SM = "L'Italia|L'Italia\n'A piccerella|La bambina\n'A gatta|La gatta\n'O puorco|Il maiale\n'A mano|La mano\nChella ca guarda 'nterra|Quella che guarda a terra\n'O vasetto|Il vasetto\n'A Maronna|La Madonna\n'A figliata|La figliolanza\n'E fasule|I fagioli\n'E suricille|I topolini\n'O surdato|Il soldato\nSant'Antonio|Sant'Antonio\n'O mbriaco|L'ubriaco\n'O guaglione|Il ragazzo\n'O culo|Il sedere\n'A disgrazia|La disgrazia\n'O sanghe|Il sangue\n'A resata|La risata\n'A festa|La festa\n'A femmena annura|La donna nuda\n'O pazzo|Il pazzo\n'O scemo|Lo scemo\n'E gguardie|Le guardie\nNatale|Natale\nNanninella|Annina\n'O cantero|Il vaso da notte\n'E zizze|Il seno\n'O pate d''e criature|Il padre dei bambini\n'E palle d''o tenente|Le palle del tenente\n'O padrone 'e casa|Il padrone di casa\n'O capitone|Il capitone\nLl'anne 'e Cristo|Gli anni di Cristo\n'A capa|La testa\nL'aucelluzzo|L'uccellino\n'E castagnelle|Le nacchere\n'O monaco|Il frate\n'E mmazzate|Le botte\n'A funa 'nganna|La corda al collo\n'A paposcia|L'ernia\n'O curtiello|Il coltello\n'O ccafè|Il caffè\n'Onna Pereta fore 'o barcone|Donna Pereta al balcone\n'E ccancelle|Le inferriate\n'O vino buono|Il vino buono\n'E denare|I soldi\n'O muorto|Il morto\n'O muorto che parla|Il morto che parla\n'O piezzo 'e carne|Il pezzo di carne\n'O ppane|Il pane\n'O ciardino|Il giardino\n'A mamma|La mamma\n'O viecchio|Il vecchio\n'O cappiello|Il cappello\n'A museca|La musica\n'A caruta|La caduta\n'O scartellato|Il gobbo\n'O paccotto|Il pacchetto\n'E pile|I peli\n'O lamento|Il lamento\n'O cacciatore|Il cacciatore\n'O muorto acciso|Il morto ammazzato\n'A sposa|La sposa\n'A sciammeria|La marsina\n'O chianto|Il pianto\n'E ddoie zetelle|Le due zitelle\n'O totaro int''a chitarra|Il totano nella chitarra\n'A zuppa cotta|La zuppa cotta\nSott'e 'ncoppa|Sottosopra\n'O palazzo|Il palazzo\nL'ommo 'e merda|L'uomo senza valore\n'A meraviglia|Lo stupore\n'O spitale|L'ospedale\n'A rotta|La grotta\nPullecenella|Pulcinella\n'A funtana|La fontana\n'E riavulille|I diavoletti, le gambe delle donne\n'A bella figliola|La bella ragazza\n'O mariuolo|Il ladro\n'A vocca|La bocca\n'E sciure|I fiori\n'A tavula 'mbandita|La tavola imbandita\n'O maletiempo|Il maltempo\n'A cchiesa|La chiesa\nLl'aneme 'o priatorio|Le anime del purgatorio\n'A puteca|La bottega\n'E perucchie|I pidocchi\n'E casecavalle|I caciocavalli\n'A vecchia|La vecchia\n'A paura|La paura".split("\n").map((x) => x.split("|"));
@@ -5388,7 +5414,10 @@ var __spreadValues = (a, b) => {
   } catch (e) {
   }
   const BROKERS = [["broker.hivemq.com", 8884], ["broker.emqx.io", 8084]];
-  const me = Math.random().toString(36).slice(2, 12);
+  let me = "";
+  try { me = sessionStorage.getItem("tombola-io") || ""; } catch (e) {}
+  if (!me) me = Math.random().toString(36).slice(2, 12);
+  try { sessionStorage.setItem("tombola-io", me); } catch (e) {}
   let bc = null, topic = "", key = null, tvSeen = 0, phone = false;
   const up = [];
   try {
@@ -5419,7 +5448,7 @@ var __spreadValues = (a, b) => {
     } catch (e) {
     }
   }
-  const hello=()=>{if(display){if(isHost()){if(Date.now()-lastSeen>12000)owner="";report()}}else if(!released)send({t:"h",rev:st.rev})};
+  const hello=()=>{if(display){if(isHost()){if(owner&&Date.now()-lastSeen>12000)owner="";showTools();report()}}else if(!released)send({t:"h",rev:st.rev,v:tvVoices,take:taking})};
   async function got(m) {
     let o;
     try {
@@ -5432,54 +5461,61 @@ var __spreadValues = (a, b) => {
   }
   function receive(o){
     if(!o||o.f===me)return;
-    if(display&&!isTv()&&o.t==="h"){stopAuto2();go("tv")}
+    if(display&&!isTv()&&o.t==="h"){stopAuto();go("tv")}
     if(isHost()){
       if(o.t==="leave"&&o.f===owner){owner="";lastSeen=0;$("pair").hidden=false;report();return}
       if(o.t==="h"){
-        if(!owner||Date.now()-lastSeen>12000){stopAuto2();owner=o.f;$("pair").hidden=true}
+        if(owner!==o.f&&(!owner||o.take||Date.now()-lastSeen>12000)){stopAuto();owner=o.f;$("pair").hidden=true;showTools()}
         if(owner===o.f){
           lastSeen=Date.now();
           if(st.rev>o.rev)send({t:"restore",to:owner,s:st});
         }
-        report();
+        report(o.v!==voiceKey());
       }
       if(o.t==="s"&&owner===o.f){
         lastSeen=Date.now();
-        if(o.s.rev>st.rev){take2(o.s);execute()}
-        requestAnimationFrame(report)
+        if(o.s.rev>st.rev){const before=st.rev;take(o.s);execute(before)}
+        setTimeout(report,0)
       }
     }else if(!display){
-      if(o.t==="restore"&&o.to===me){take2(o.s);status2()}
+      if(o.t==="restore"&&o.to===me){take(o.s);status()}
+      if(o.t==="wish"&&o.to===me&&ready)change(o.p);
       if(o.t==="ack"){
         if(o.owner===me&&ready&&o.rev<lastAck)return;
         feedback(o);
         ready=!released&&o.owner===me&&st.rev>=o.rev;
-        if(!ready||o.qr)stopAuto2();
+        if(ready)taking=false;
+        if(!ready||o.qr)stopAuto();
         if(ready&&st.rev>o.rev)send({t:"s",s:st});
-        status2()
+        status()
       }
     }
   }
   const SSL = true;
   async function net() {
-    status2();
+    status();
     if (!window.crypto || !crypto.subtle) return;
     const h = async (x) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x)));
     topic = "tombola-regia-v2/" + Array.from((await h("t:" + code)).slice(0, 12)).map((x) => ("0" + x.toString(16)).slice(-2)).join("");
     key = await crypto.subtle.importKey("raw", await h("k:" + code), "AES-GCM", false, ["encrypt", "decrypt"]);
-    BROKERS.forEach((b) => dial2(b[0], b[1]));
+    BROKERS.forEach((b) => dial(b[0], b[1]));
     setInterval(() => {
       hello();
-      status2();
+      status();
     }, 2500);
     hello();
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) hello();
+      if (document.hidden) return;
+      hello();
+      // Al risveglio i socket possono essere morti senza saperlo: se la TV tace, si riaprono.
+      if (!display) setTimeout(() => {
+        if (Date.now() - tvSeen > 3000) up.slice().forEach((c) => { c.quick = true; try { c.disconnect(); } catch (e) {} });
+      }, 3000);
     });
   }
   const eur = (c) => (c / 100).toLocaleString("it-IT", { style: "currency", currency: "EUR" });
   const pot = () => Math.round(st.cards * st.price * 100);
-  const cur = () => prizes2().find((x) => !x.w.length);
+  const cur = () => prizes().find((x) => !x.w.length);
   const board = (t) => {
     let h = "";
     for (let b = 0; b < 6; b++) {
@@ -5504,17 +5540,17 @@ var __spreadValues = (a, b) => {
     const e = $(id);
     if (document.activeElement !== e) e.type === "checkbox" ? e.checked = v : e.value = v;
   };
-  const isTv = () => location.hash === "#tv";
+  const isTv = () => location.hash === "#tv" || location.hash === "#anteprima";
   let shown = null, rolling = null, ovT = null, lastShow = st.show && st.show.id, voice = false;
   const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
   setInterval(() => {
-    if (isTv()) clock2();
+    if (isTv()) clock();
   }, 1e3);
-  const say = (n) => speak2(n + (prefs().reading!=="num" ? ". " + SM[n - 1][prefs().reading==="nap"?0:1] : ""));
-  $("draw").onclick = () => draw2();
+  const say = (n) => speak(n + (prefs().reading!=="num" && st.smorfia ? ". " + SM[n - 1][prefs().reading==="nap"?0:1] : ""));
+  $("draw").onclick = () => draw();
   $("undo").onclick = () => {
-    stopAuto2();
-    save2((s) => {
+    stopAuto();
+    save((s) => {
       s.n.pop();
       s.show = null;
     });
@@ -5522,29 +5558,32 @@ var __spreadValues = (a, b) => {
   let au = null;
   $("auto").onclick = () => {
     if(!display&&!au&&(lastAck!==st.rev||info.qr))return;
-    if (au) return stopAuto2();
-    draw2();
-    startAuto2();
+    if (au) return stopAuto();
+    draw();
+    startAuto();
   };
+  if (LS("tombola-secs")) $("secs").value = LS("tombola-secs");
+  if (!$("secs").value) $("secs").value = "9";
   $("secs").onchange = () => {
-    if (au) startAuto2();
+    LS("tombola-secs", $("secs").value);
+    if (au) startAuto();
   };
-  $("mApp").onclick = () => save2((s) => {
+  $("mApp").onclick = () => save((s) => {
     s.mode = "app";
   });
   $("mBag").onclick = () => {
-    stopAuto2();
-    save2((s) => {
+    stopAuto();
+    save((s) => {
       s.mode = "bag";
     });
   };
   $("cb").onclick = (e) => {
     const v = +e.target.dataset.n;
     if (!v || st.mode !== "bag") return;
-    if (st.n.includes(v)) ask2("Togliere il ".concat(v, " dal tabellone?"), false, () => save2((s) => {
+    if (st.n.includes(v)) ask("Togliere il ".concat(v, " dal tabellone?"), false, () => save((s) => {
       s.n = s.n.filter((x) => x !== v);
     }));
-    else save2((s) => {
+    else save((s) => {
       s.n.push(v);
       s.show = null;
       s.msg = "";
@@ -5565,40 +5604,40 @@ var __spreadValues = (a, b) => {
   };
   $("cp").onclick = (e) => {
     const k = e.target.dataset.win, c = e.target.dataset.clr;
-    if (c) return save2((s) => {
+    if (c) return save((s) => {
       delete s.win[c];
       s.show = null;
     });
     if (!k) return;
-    stopAuto2();
-    const p = prizes2().find((x) => x.k === k);
-    ask2("Chi ha fatto ".concat(p.name.toLowerCase(), "?"), p.w.join(", "), (v) => {
+    stopAuto();
+    const p = prizes().find((x) => x.k === k);
+    ask("Chi ha fatto ".concat(p.name.toLowerCase(), "?"), p.w.join(", "), (v) => {
       const w = v.split(",").map((x) => x.trim()).filter(Boolean);
       if (!w.length) w.push("Vinto");
-      save2((s) => {
+      save((s) => {
         s.win[k] = w;
         s.msg = "";
         s.show = { id: Date.now(), t: p.name, w: (w[0] === "Vinto" ? "" : w.join(" e ")) + (p.a ? (w[0] === "Vinto" ? "" : ", ") + eur(p.a / w.length) + (w.length > 1 ? " a testa" : "") : "") };
       });
     });
   };
-  $("chk").oninput = check2;
+  $("chk").oninput = check;
   $("msgOn").onclick = () => {
     const v = $("msg").value.trim();
     if (v) {
-      stopAuto2();
-      save2((s) => {
+      stopAuto();
+      save((s) => {
         s.msg = v;
       });
     }
   };
-  $("msgOff").onclick = () => save2((s) => {
+  $("msgOff").onclick = () => save((s) => {
     s.msg = "";
   });
-  $("cards").onchange = (e) => save2((s) => {
+  $("cards").onchange = (e) => save((s) => {
     s.cards = Math.max(0, Math.floor(+e.target.value || 0));
   });
-  $("price").onchange = (e) => save2((s) => {
+  $("price").onchange = (e) => save((s) => {
     s.price = Math.max(0, +e.target.value || 0);
   });
   $("pcts").onchange = (e) => {
@@ -5607,19 +5646,19 @@ var __spreadValues = (a, b) => {
     for (const x in st.pct) if (x !== k) o += +st.pct[x] || 0;
     const v = Math.min(Math.max(0, 100 - o), Math.max(0, +e.target.value || 0));
     e.target.value = v;
-    save2((s) => {
+    save((s) => {
       s.pct[k] = v;
     });
   };
-  $("smo").onchange = (e) => save2((s) => {
+  $("smo").onchange = (e) => save((s) => {
     s.smorfia = e.target.checked;
   });
-  $("mid").onchange = (e) => save2((s) => {
+  $("mid").onchange = (e) => save((s) => {
     s.mid = e.target.checked;
   });
-  $("new").onclick = () => ask2("Iniziare una nuova partita? Numeri e vincitori si azzerano, prezzi e quote restano.", false, () => {
-    stopAuto2();
-    save2((s) => {
+  $("new").onclick = () => ask("Iniziare una nuova partita? Numeri e vincitori si azzerano, prezzi e quote restano.", false, () => {
+    stopAuto();
+    save((s) => {
       s.n = [];
       s.win = {};
       s.show = null;
@@ -5628,11 +5667,9 @@ var __spreadValues = (a, b) => {
   });
   const go = (h) => {
     location.hash = h;
-    view2();
+    view();
   };
-  $("toTv").onclick = () => go("tv");
-  $("toCmd").onclick = () => go("comandi");
-  addEventListener("hashchange", view2);
+  addEventListener("hashchange", view);
   async function wake() {
     try {
       await navigator.wakeLock.request("screen");
@@ -5640,7 +5677,7 @@ var __spreadValues = (a, b) => {
     }
   }
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && isTv()) wake();
+    if (!document.hidden && (isTv() || au)) wake();
   });
   let hide = null;
   const wakeTools = () => {
@@ -5654,7 +5691,7 @@ var __spreadValues = (a, b) => {
     if (owner || !display || !isTv() || e.repeat || e.target.tagName === "BUTTON") return;
     if (e.key === " " && st.mode === "app") {
       e.preventDefault();
-      draw2();
+      draw();
     } else if (e.key === "f") $("full").click();
   });
   const url = location.href.split("#")[0].split("?")[0] + "#r=" + code;
@@ -5668,7 +5705,12 @@ var __spreadValues = (a, b) => {
   $("px").onclick = () => {
     $("pair").hidden = true;
   };
+  if (location.hash === "#tv") setTimeout(() => {
+    // Partita salvata ma nessun telefono: il QR deve ricomparire.
+    if (!owner && isHost() && !pairTouched) { $("pair").hidden = false; report(); }
+  }, 8000);
   $("qrb").onclick = () => {
+    pairTouched = true;
     $("pair").hidden = !$("pair").hidden;
   };
   const join = () => {
@@ -5700,10 +5742,10 @@ const themes=[
 ["Carta","#fff7e6","#efdec4","#f2e7d2","#8c1832","#322420","#132f50","#554533"],
 ["Contrasto","#000000","#101010","#222222","#ffff00","#ffffff","#00ffff","#ffffff"]];
 const colors=['red','deep','cell','sun','white','ball','idle'];
-const base={talk:false,wins:true,speaker:'',reading:'it',volume:100,rate:92,pitch:100,zoom:100,big:100,plain:false,anim:true,recent:true,awards:true,tools:true};
+const base={talk:false,out:'tv',wins:true,speaker:'',reading:'it',volume:100,rate:92,pitch:100,zoom:100,big:100,plain:false,anim:true,recent:true,awards:true,tools:true};
 function palette(i){const p={};colors.forEach((k,j)=>p[k]=themes[i][j+1]);return p}
 const prefs=()=>Object.assign({},base,palette(0),st.opts);
-let released=false;let lastAck=-1,ready=false,owner='',info={},speechNote='',screenNote='',command='',nonce='',lastSeen=0;
+let released=false,taking=false,tvVoices='',speechT=null,noteT=null,tipT=null,lastDraw=-1e4,pairTouched=false,unlocked=false;let lastAck=-1,ready=false,owner='',info={},speechNote='',screenNote='',command='',nonce='',lastSeen=0;
 const panes=[document.querySelector('.cols>div'),document.querySelector('.cols>div+div'),$('remote')];
 const tabs=Array.from(document.querySelectorAll('#nav button'));
 function tab(i){panes.forEach((p,j)=>p.hidden=i!==j);tabs.forEach((b,j)=>b.classList.toggle('active',i===j));window.scrollTo(0,0)}
@@ -5715,14 +5757,16 @@ function slider(k,label,min,max){return '<label>'+label+' <output id="out'+k+'">
 $('sliders').innerHTML=slider('volume','Volume voce',0,100)+slider('rate','Velocità',55,165)+slider('pitch','Tono',50,160);
 $('screenOpts').innerHTML='<div class="f">'+slider('zoom','Numeri',75,119)+slider('big','Ultima pallina',75,120)+'</div>'+['plain','anim','recent','awards','tools'].map((k,i)=>'<label class="ck"><input type="checkbox" data-opt="'+k+'">'+['Caratteri lineari','Animazione estrazione','Ultimi cinque numeri','Pannello premi','Comandi locali TV'][i]+'</label>').join('');
 for(const k of ['smo','mid'])$('screenOpts').appendChild($(k).parentNode);
-function change(p){save2(s=>s.opts=Object.assign(prefs(),p))}
+function change(p){if(save(s=>{s.opts=Object.assign(prefs(),p)})){voiceList();voiceHint()}}
 const fields=Array.from(document.querySelectorAll('[data-opt]'));
 fields.forEach(e=>{
  const k=e.dataset.opt;
  e.oninput=()=>{if(e.type==='range')$('out'+k).textContent=e.value+'%'};
  e.onchange=()=>change({[k]:e.type==='checkbox'?e.checked:e.type==='range'?+e.value:e.value});
 });
-$('defaults').onclick=()=>save2(s=>s.opts={});
+$('defaults').onclick=()=>ask('Ripristinare colori, voce e schermo iniziali?',false,()=>save(s=>{s.opts={}}));
+// iOS concede la voce solo se la prima volta parte da un tocco.
+addEventListener('click',()=>{if(display||unlocked||prefs().out!=='cell'||!prefs().talk||!window.speechSynthesis)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},true);
 function lum(c){return [1,3,5].reduce((a,n,i)=>{let x=parseInt(c.slice(n,n+2),16)/255;return a+[.2126,.7152,.0722][i]*(x<=.04?x/12.92:Math.pow((x+.055)/1.055,2.4))},0)}
 const ink=c=>lum(c)>.179?'#080808':'#ffffff';
 function styleTV(){
@@ -5731,68 +5775,91 @@ function styleTV(){
  t.style.setProperty('--ink',ink(p.sun));t.style.setProperty('--ballink',ink(p.ball));
  t.style.setProperty('--zoom',p.zoom/100);t.style.setProperty('--big',p.big/100);
  t.classList.toggle('plain',p.plain);
- $('tl').hidden=!p.recent;$('tp').hidden=!p.awards;$('tools').hidden=display&&!p.tools;
- if(voice&&!p.talk&&window.speechSynthesis)speechSynthesis.cancel();
+ $('tl').hidden=!p.recent;$('tp').hidden=!p.awards;showTools();
+ if(voice&&(!p.talk||(p.out==='cell')===display)&&window.speechSynthesis)speechSynthesis.cancel();
  voice=p.talk;$('voice').textContent=voice?'Prova voce':'Abilita audio';
  fields.forEach(e=>{const k=e.dataset.opt;if(e.type==='checkbox')e.checked=p[k];else if(e.type!=='range'||document.activeElement!==e)e.value=p[k];if(e.type==='range')e.oninput()});
  $('preview').style.background=p.red;
  $('preview').innerHTML=[[p.cell,p.idle,16],[p.sun,ink(p.sun),47],[p.ball,ink(p.ball),90]].map(a=>'<b style="background:'+esc(a[0])+';color:'+esc(a[1])+'">'+a[2]+'</b>').join('');
- $('contrast').textContent=[[p.cell,p.idle],[p.red,p.white],[p.deep,p.white],[p.deep,p.sun]].some(a=>{let x=lum(a[0]),y=lum(a[1]);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)<3})?'Attenzione, alcuni colori sono poco leggibili.':'';
+ $('contrast').textContent=[[p.cell,p.idle],[p.red,p.white],[p.deep,p.white],[p.deep,p.sun],[p.red,p.sun]].some(a=>{let x=lum(a[0]),y=lum(a[1]);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)<3})?'Attenzione, alcuni colori sono poco leggibili.':'';
 }
 function voices(){try{return speechSynthesis.getVoices()}catch(e){return []}}
-function tip(msg){$('tip').hidden=!msg;$('tip').textContent=msg}
-function report(){
+function tip(msg,ms){clearTimeout(tipT);$('tip').hidden=!msg;$('tip').textContent=msg;if(ms)tipT=setTimeout(()=>tip(''),ms)}
+function note(msg){if(display)return;$('note').hidden=false;$('note').textContent=msg;clearTimeout(noteT);noteT=setTimeout(()=>$('note').hidden=true,4000)}
+// Senza telefono collegato i comandi locali restano sempre disponibili.
+function showTools(){$('tools').hidden=display&&!!owner&&!prefs().tools}
+function voiceNames(){return voices().map(v=>v.name+' · '+v.lang).slice(0,100)}
+function voiceKey(){const l=voiceNames();return l.length+':'+l.join('').length}
+function report(withVoices){
  if(!isHost()||rolling)return;
- send({t:'ack',rev:st.rev,n:st.n.length,owner,voices:voices().map(v=>v.name+' · '+v.lang).slice(0,100),speech:window.speechSynthesis?speechNote:'Sintesi vocale assente su questa TV',screen:screenNote||(document.fullscreenElement?'Schermo intero attivo':'Vista browser'),qr:!$('pair').hidden});
+ const o={t:'ack',rev:st.rev,n:st.n.length,owner,speech:window.speechSynthesis?speechNote:'Questa TV non ha la sintesi vocale: scegli «Questo telefono».',screen:screenNote||(document.fullscreenElement?'Schermo intero attivo':'Vista browser'),qr:!$('pair').hidden};
+ // L'elenco delle voci pesa: si manda solo a chi non lo ha gia'.
+ if(withVoices===true){o.voices=voiceNames();o.vk=voiceKey()}
+ send(o);
 }
-function execute(){
+// Il comando porta la revisione in cui e' nato: vale una volta sola e non dipende
+// dagli orologi di TV e telefono, che possono essere diversi.
+function execute(before){
  const a=st.action;
- if(!isHost()||!a||command===a.id)return;
+ if(!isHost()||!a||command===a.id||!(a.rev>before))return;
  command=a.id;
- if(Date.now()-a.at>20000)return;
  const k=a.k;
  if(k==='qr')$('pair').hidden=false;
  if(k==='close'){$('pair').hidden=true;$('ov').hidden=true;tip('')}
- if(k==='test')speak2('Prova voce. Quarantasette!');
- if(k==='repeat'&&st.n.length)say(st.n[st.n.length-1]);
- if(k==='mute'&&window.speechSynthesis){speechSynthesis.cancel();speechNote='Voce interrotta'}
- if(k==='read')speak2(a.text);
  if(k==='full'&&!document.fullscreenElement)fullTV();
  if(k==='exit'&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ if(k==='reload'){report();setTimeout(()=>location.reload(),400)}
+ vocal(k,a.text);
+}
+function vocal(k,text){
+ if(k==='test')speak('Prova voce. Quarantasette!');
+ if(k==='repeat'&&st.n.length)say(st.n[st.n.length-1]);
+ if(k==='mute'&&window.speechSynthesis){clearTimeout(speechT);speechSynthesis.cancel();speechNote='Voce interrotta'}
+ if(k==='read')speak(text);
 }
 async function fullTV(){
  try{await document.documentElement.requestFullscreen();screenNote='';tip('')}
  catch(e){screenNote='Premi OK sulla TV per lo schermo intero';tip(screenNote);$('tip').focus()}
  report()
 }
-$('tip').onclick=()=>{tip('');if(screenNote)fullTV();if(voice)speak2('Voce pronta')};
+$('tip').onclick=()=>{tip('');if(screenNote)fullTV();if(voice)speak('Voce pronta')};
 document.addEventListener('fullscreenchange',()=>{screenNote='';report()});
 function act(k){
- if(['qr','close','read'].includes(k))stopAuto2();
- save2(s=>{
+ const text=k==='read'?$('msg').value.trim():'';
+ if(k==='read'&&!text)return note('Scrivi prima il messaggio.');
+ if(['qr','close','read','reload'].includes(k))stopAuto();
+ const sent=save(s=>{
  if(['read','test','repeat'].includes(k))s.opts=Object.assign(prefs(),{talk:true});
  if(k==='close'){s.msg='';s.show=null}
- s.action={k,id:me+Date.now(),at:Date.now(),text:k==='read'?$('msg').value:''};
+ s.action={k,id:me+Date.now(),rev:s.rev+1,text};
  });
+ if(sent&&!display&&prefs().out==='cell')vocal(k,text);
 }
 document.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>act(b.dataset.do));
-$('handover').onclick=()=>ask2("Cedere la regia? Inquadra il QR con il nuovo telefono.",false,()=>{
+$('handover').onclick=()=>ask("Cedere la regia? Inquadra il QR con il nuovo telefono.",false,()=>{
  if(!ready||lastAck!==st.rev)return;
- stopAuto2();released=true;ready=false;send({t:'leave'});status2()
+ stopAuto();released=true;ready=false;send({t:'leave'});status()
 });
+$('takeover').onclick=()=>{released=false;taking=true;$('link').textContent='Chiedo la regia…';hello()};
 $('retry').onclick=()=>{hello();if(ready)send({t:'s',s:st})};
+let tvNames=[];
+function voiceList(){
+ const l=prefs().out==='cell'?voiceNames():tvNames,k=JSON.stringify(l),e=$('voices');
+ if(e.dataset.list!==k){e.dataset.list=k;e.length=1;l.forEach(v=>e.add(new Option(v,v)))}
+ e.value=prefs().speaker;if(e.selectedIndex<0)e.selectedIndex=0;
+}
+function voiceHint(){
+ if(display)return;
+ $('speechInfo').textContent=prefs().out==='cell'?(window.speechSynthesis?speechNote||'La voce esce da questo telefono: tienilo acceso e alza il volume.':'Questo telefono non ha la sintesi vocale.'):info.speech||'Se la TV resta muta, premi una volta Abilita audio sulla TV.';
+}
 function feedback(o){
  info=o;tvSeen=Date.now();lastAck=o.rev;
- const list=JSON.stringify(o.voices);
- if($('voices').dataset.list!==list){
- $('voices').dataset.list=list;
- $('voices').length=1;o.voices.forEach(v=>$('voices').add(new Option(v,v)));$('voices').value=prefs().speaker;
- }
- $('speechInfo').textContent=o.speech||'Se la TV resta muta, premi Abilita audio sulla TV una volta.';
+ if(o.voices){tvNames=o.voices;tvVoices=o.vk}
+ voiceList();voiceHint();
  $('screenInfo').textContent=o.screen+(o.qr?' · QR visibile':'');
 }
 
-  const display=isTv();
+  const display=location.hash==='#tv'||location.hash==='#comandi';
   if(display)$("toTv").textContent="Tabellone";
   const isHost=()=>display&&isTv();
   if(!display){
@@ -5801,19 +5868,24 @@ function feedback(o){
     $('tools').hidden=false;
   }
   $('toCmd').textContent=display?'Regia locale':'Torna alla regia';
-  $('toCmd').onclick=()=>{if(display&&owner){tip('Regia attiva sul telefono');return}go(display?'comandi':'r='+code)};
-  $('toTv').onclick=()=>{stopAuto2();go('tv');$('pair').hidden=true;$('tools').hidden=false};
-  $('voice').onclick=()=>{voice=true;speak2('Voce pronta');};
+  $('toCmd').onclick=()=>{if(display&&owner){tip('Regia attiva sul telefono',4000);return}go(display?'comandi':'r='+code)};
+  $('toTv').onclick=()=>{stopAuto();go(display?'tv':'anteprima');$('pair').hidden=true;$('tools').hidden=false};
+  $('voice').onclick=()=>{
+    const p={talk:true,out:'tv'};
+    if(owner)send({t:'wish',to:owner,p});else change(p);
+    st.opts=Object.assign(prefs(),p);voice=true;speak('Voce pronta');
+  };
   $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():fullTV();
   $('qrb').addEventListener('click',report);
   $('px').addEventListener('click',report);
-  $('chk').onfocus=stopAuto2;
-  if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if(isHost())report()};
-  render2();
-  view2();
+  $('chk').onfocus=stopAuto;
+  if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if(isHost())report(true);else voiceList()};
+  render();
+  view();
   if (needJoin) {
     $("cmd").hidden = true;
     $("join").hidden = false;
+    $("jc").value = clean(LS("tombola-stanza"));
   } else net();
 }
 </script>
