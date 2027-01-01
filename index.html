@@ -215,62 +215,65 @@ input,select{width:100%;min-height:44px;font-size:16px;border:2px solid transpar
 <body>
 
 <style>
-#cmd{max-width:1180px;margin:auto;padding:14px 16px 40px;display:grid;gap:18px}
-#cmd header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-#cmd h1{font-size:32px;line-height:1.05}
-#link{font-size:14px;color:#ffdbe0}
-.cols{display:grid;gap:22px;align-items:start}
-@media(min-width:860px){.cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
-.now{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-bottom:14px}
-#cn{width:116px;height:116px;border-radius:50%;background:#fff;color:var(--red);display:flex;align-items:center;justify-content:center;font-size:58px}
-#cs{font-size:20px;font-weight:700;line-height:1.2}
-#ci,.hint{font-size:14px;color:#ffdbe0}
-#draw{width:100%;min-height:76px;font-size:26px;border-radius:16px}
+#cmd{--red:#334356;--deep:#202c3b;--sun:#ffda74;--cell:#253446;--ink:#131c26;--nav:62px;background:#121923;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:6px max(12px,calc(50vw - 300px)) calc(var(--nav) + 10px + env(safe-area-inset-bottom,0px))}
+#cmd header{display:flex;align-items:center;gap:8px;height:48px;flex:none}
+#sync{flex:1;font-size:15px;font-weight:500;line-height:1.2}
+#sync::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:currentColor;margin-right:8px}
+#cmd header button{font-size:14px;padding:6px 12px;flex:none}
+#cmd .hint,#cmd small,#ci,#ct{font-size:14px;color:#c3d3e6}
+#play{flex:1;display:flex;flex-direction:column;gap:10px}
+.now{display:flex;gap:14px;align-items:center;min-height:76px}
+#cn{flex:none;width:76px;height:76px;border-radius:50%;background:#fff;color:#131c26;display:flex;align-items:center;justify-content:center;font-size:40px}
+#cs{font-size:20px;font-weight:700;line-height:1.15}
+#draw{min-height:68px;font-size:26px;border-radius:16px;flex:none}
+.keys{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px;flex:none}
+.keys button{min-height:52px;padding:6px 4px;background:#35475e}
+.keys button.on{background:var(--sun)}
+.keys .rep{background:#dce7f5;color:#131c26;font-weight:700;font-size:18px}
+#goal{display:flex;align-items:center;gap:10px;min-height:44px;flex:none}
+#goal p{flex:1;font-weight:500}
+#cb{--g:8px;flex:1 1 auto;grid-template-rows:repeat(3,minmax(0,1fr));max-height:470px}
+#cb .block{grid-template-rows:repeat(3,minmax(22px,1fr))}
+#cb .c{min-height:0;height:auto;font-size:16px;border-radius:7px;background:var(--cell);color:#fff;cursor:default}
+#cb .c:disabled{opacity:1}
+#cb.bag .block{grid-template-rows:repeat(3,minmax(32px,1fr))}#play .now{flex:none}#cb.bag .c{background:#35475e;cursor:pointer}
+#cb .c.d{background:var(--sun);color:var(--ink)}#cb .c.last{background:#fff;color:#131c26}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:6px;background:#0c1119;padding:7px max(12px,calc(50vw - 300px)) calc(7px + env(safe-area-inset-bottom,0px))}
+#nav button{flex:1;min-height:48px;padding:6px 2px;background:transparent}
+#nav button.active{background:#ffda74;color:#131c26;font-weight:700}
+#cmd section,#cmd details{padding:14px 16px;background:#202c3b;border-radius:16px;margin-bottom:12px}
+#cmd section h2{font-size:20px;margin-bottom:8px}
+#cmd section button:not(.go):not(.on),#cmd details button:not(.go):not(.on){background:#35475e}
+#cmd summary{font-weight:700;font-size:18px;cursor:pointer;min-height:32px;display:flex;align-items:center;justify-content:space-between;list-style:none}
+#cmd summary::-webkit-details-marker{display:none}
+#cmd summary::after{content:"";width:9px;height:9px;border:solid #c3d3e6;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px 12px;flex:none}
+#cmd details[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+#cmd details details{padding:8px 0 0;margin:8px 0 0;background:none}
+#cmd details details summary{font-size:16px;font-weight:500}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .row>*{flex:1 1 auto}
-#cb{--g:9px;margin-top:16px}
-#cb .c{height:44px;min-height:0;font-size:16px;border-radius:8px}
-section{background:var(--deep);border-radius:16px;padding:16px;margin-bottom:16px}
-section h2{font-size:20px;margin-bottom:10px}
-section button{background:var(--red)}
-section button.go,section button.on{background:var(--sun)}
-.pz{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #a52a3c}
-.pz b{display:block}.pz small{font-size:14px;color:#ffdbe0;overflow-wrap:anywhere}
+.pz{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #374659}
+.pz b{display:block}.pz small{overflow-wrap:anywhere}.pz button{font-size:14px;padding:8px 10px}
 .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:10px}
 label{font-size:14px;display:grid;gap:4px}
+#cmd label{margin-top:8px}
 label.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}
 label.ck input{width:22px;min-height:22px;height:22px;accent-color:var(--sun)}
-dialog{border:0;border-radius:16px;background:#fff;color:var(--ink);padding:22px;width:min(420px,92vw)}
-dialog::backdrop{background:rgba(43,5,9,.7)}
-dialog button{background:#f0dfe1;color:var(--ink)}
-dialog input{border-color:#c98d96;margin-top:12px}
-</style>
-<main id="cmd">
-  <header>
-    <div><h1 class="slab">Tombola</h1><p id="link">Mi collego…</p></div>
-    <button id="toTv" class="go">Anteprima</button>
-  </header>
-  <style>
-#cmd{background:#121923;max-width:none;min-height:100vh;padding:18px max(14px,calc(50vw - 570px)) 60px;--red:#334356;--deep:#202c3b;--sun:#ffda74;--cell:#253446;--ink:#131c26}
-#cmd section,#cmd details{padding:16px;background:#202c3b;border-radius:16px;margin-bottom:14px}
-#cmd details button{background:#35475e}#cmd details button.go{background:#ffda74}
-#cmd summary{font-weight:bold;font-size:19px;cursor:pointer;padding:5px 0}
-#cmd .hint,#cmd small,#ci,#link{color:#c3d3e6}#cmd .pz{border-color:#374659}
-#cmd .c:not(.d):not(.last){color:white}
-#nav{display:flex;position:sticky;top:0;z-index:5;background:#121923;padding:8px 0;gap:6px;align-items:center}
-#nav button{flex:1;padding:7px 3px;font-size:14px}
-#nav button.active{background:#ffda74;color:#162131}
-#nav b{font-size:13px;color:#8ce6c2}
 #cmd input[type=color]{padding:3px}
-#cmd input[type=range]{accent-color:#ffda74;padding:0}
-#cmd label{margin-top:7px}
-#cmd .cols{grid-template-columns:1fr}
-#cmd .cols>div,#remote{width:100%;max-width:740px;margin:auto}
+#cmd input[type=range]{accent-color:#ffda74;padding:0;background:transparent}
+#seqView{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#say{margin-top:12px;padding:10px 12px;border-radius:10px;background:#131c26;font-size:16px}
 #swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-#cmd #swatches button{border:2px solid transparent;padding:8px 2px}
+#cmd #swatches button{border:2px solid rgba(255,255,255,.15);padding:8px 2px}
 #swatches i{display:block;height:8px;border-radius:5px;width:50%;margin:4px auto}
-#preview{display:flex;align-items:center;justify-content:center;gap:10px;padding:18px;border-radius:15px;margin-top:12px}
+#preview{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:15px;margin-top:12px}
 #preview b{padding:10px;border-radius:10px;font-size:24px}
+#note{position:fixed;left:16px;right:16px;bottom:84px;z-index:20;max-width:520px;margin:auto;padding:14px 16px;border-radius:12px;background:#ffda74;color:#131c26;font-weight:700;text-align:center}
+dialog{border:0;border-radius:16px;background:#fff;color:#131c26;padding:22px;width:min(420px,92vw)}
+dialog::backdrop{background:rgba(5,9,14,.75)}
+dialog button{background:#dfe6ee;color:#131c26}
+dialog input{border-color:#8fa2b8;margin-top:12px}
+/* Vista TV: colori e dimensioni scelti dal telefono */
 #tv{color:var(--white)}
 #tv .c:not(.last):not(.d){color:var(--idle,#fff)}
 #tv #ti{color:inherit}#tv #tn,#tv .c.last{background:var(--ball);color:var(--ballink)}
@@ -279,70 +282,91 @@ dialog input{border-color:#c98d96;margin-top:12px}
 #tv.plain .slab,#tv.plain .c{font-family:Rubik,sans-serif;font-weight:700}
 #tv #tb .c{font-size:calc(5.2vh * var(--zoom,1));font-size:min(calc(5.2vh * var(--zoom,1)),calc(3vw * var(--zoom,1)))}
 #tv #tn{font-size:calc(18vh * var(--big,1));font-size:min(calc(18vh * var(--big,1)),calc(14vw * var(--big,1)))}
-#note{position:fixed;left:16px;right:16px;bottom:20px;z-index:20;max-width:520px;margin:auto;padding:14px 16px;border-radius:12px;background:#ffda74;color:#131c26;font-weight:700;text-align:center}
 #tip{position:absolute;bottom:3vh;left:5%;width:90%;z-index:8;padding:18px;background:#101722;color:white;font-size:3vh;text-align:center;border-radius:14px}
-@media(max-width:520px){#cmd h1{font-size:26px}#cn{width:84px;height:84px;font-size:43px}#cmd button{padding:8px 10px}#cb{--g:5px}#cmd #toTv{font-size:13px}#cmd .pz button{font-size:14px}}
 </style>
-<nav id="nav"><button>Estrai</button><button>Premi</button><button>Regia TV</button><b id="sync"></b></nav>
-<div id="remote" hidden>
-<details open><summary>Voce della TV</summary>
-<label class="ck"><input type="checkbox" data-opt="talk">Attiva la voce</label>
-<p class="hint" id="speechInfo"></p>
-<label>Da dove esce la voce<select data-opt="out"><option value="tv">Televisore</option><option value="cell">Questo telefono</option></select></label>
-<label>Voce da usare<select id="voices" data-opt="speaker"><option value="">Automatica · italiano</option></select></label>
-<label>Annuncio<select data-opt="reading"><option value="it">Numero e significato italiano</option><option value="nap">Numero e smorfia napoletana</option><option value="num">Solo numero</option></select></label>
-<div class="f" id="sliders"></div>
-<label class="ck"><input type="checkbox" data-opt="wins">Annuncia i vincitori</label>
-<div class="row"><button data-do="test">Prova voce</button><button data-do="repeat">Ripeti numero</button><button data-do="mute">Interrompi</button></div>
-</details>
-<details open><summary>Tema e colori</summary><div id="preview"></div><div id="swatches"></div><div class="f" id="colors"></div>
-<p class="hint" id="contrast"></p></details>
-<details open><summary>Tabellone e schermo</summary>
-<div id="screenOpts"></div>
-<div class="row"><button data-do="full">Schermo intero</button><button data-do="exit">Esci da intero</button></div>
-<div class="row"><button data-do="qr">Mostra QR</button><button data-do="reload">Ricarica pagina TV</button><button data-do="close">Torna al tabellone</button></div>
-<p class="hint" id="screenInfo"></p></details>
-<details open><summary>Collegamento</summary><p id="diag"></p><div class="row"><button id="takeover" hidden>Prendi la regia</button><button id="handover">Cedi regia</button><button id="retry">Risincronizza</button><button id="defaults">Ripristina stile e voce</button></div></details>
-</div>
-<div class="cols">
-    <div>
-      <div class="now"><div id="cn" class="slab">–</div><div><p id="cs">Pronti a partire</p><p id="ci"></p></div></div>
-      <button id="draw" class="go">Estrai</button>
-      <div class="row">
-        <button id="undo">Annulla ultimo</button>
-        <button id="auto">Automatico</button>
-        <select id="secs" aria-label="Secondi fra due numeri" style="flex:0 1 120px"><option value="6">ogni 6 s</option><option value="9" selected>ogni 9 s</option><option value="14">ogni 14 s</option><option value="20">ogni 20 s</option></select>
-      </div>
-      <div class="row">
-        <button id="mApp">Estrae l'app</button>
-        <button id="mBag">Uso il sacchetto</button>
-      </div>
-      <p class="hint" id="mh" style="margin-top:8px"></p>
-      <div class="row"><button data-do="repeat">Ripeti in TV</button><button data-do="close">Torna al tabellone</button></div><p id="history" class="hint" style="margin-top:12px"></p><div id="cb" class="board"></div>
-    </div>
-    <div>
-      <section><h2 class="slab">Premi</h2><div id="cp"></div></section>
-      <section><h2 class="slab">Controlla una vincita</h2>
-        <label for="chk">Numeri chiamati dal giocatore<input id="chk" inputmode="text" placeholder="7 23 45" autocomplete="off"></label>
-        <p id="chr" style="margin-top:8px" aria-live="polite"></p>
-      </section>
-      <section><h2 class="slab">Messaggio in TV</h2>
-        <input id="msg" maxlength="80" placeholder="Pausa, si mangia!" aria-label="Messaggio in TV" autocomplete="off">
-        <div class="row"><button id="msgOn" class="go">Mostra</button><button data-do="read">Leggi in TV</button><button id="msgOff">Togli</button></div>
-      </section>
-      <section><h2 class="slab">Partita</h2>
-        <div class="f">
-          <label for="cards">Cartelle vendute<input id="cards" type="number" min="0" step="1" inputmode="numeric"></label>
-          <label for="price">Prezzo cartella (€)<input id="price" type="number" min="0" step="0.05" inputmode="decimal"></label>
-        </div>
-        <p class="hint" style="margin-top:12px">Quota dei premi in percentuale. Con 0 il premio non si gioca. La tombola prende il resto.</p>
-        <div class="f" id="pcts"></div>
-        <label class="ck" for="smo"><input id="smo" type="checkbox">Mostra la smorfia</label>
-        <label class="ck" for="mid"><input id="mid" type="checkbox">Conto alla rovescia il 31 dicembre</label>
-        <div class="row"><button id="new">Nuova partita</button></div>
-      </section>
-    </div>
+<main id="cmd">
+  <header><p id="sync" role="status">Mi collego…</p><button id="back" class="go" data-do="close" hidden>Torna al tabellone</button><button id="takeover" class="go" hidden>Prendi i comandi</button></header>
+
+  <div id="play">
+    <div class="now"><div id="cn" class="slab">–</div><div><p id="cs">Pronti a partire</p><p id="ci"></p><p id="ct"></p></div></div>
+    <button id="draw" class="go">Estrai</button>
+    <div class="keys"><button class="rep" data-do="repeat">Ripeti</button><button id="undo">Annulla</button><button id="auto">Auto</button></div>
+    <div id="goal"><p id="gt"></p><button id="gw" class="go">Vinto!</button></div>
+    <div id="cb" class="board"></div>
   </div>
+
+  <div id="prizes" hidden>
+    <section><h2 class="slab">Premi</h2><div id="cp"></div></section>
+    <section><h2 class="slab">Controlla una vincita</h2>
+      <label for="chk">Numeri chiamati dal giocatore<input id="chk" inputmode="text" placeholder="7 23 45" autocomplete="off"></label>
+      <p id="chr" style="margin-top:8px" aria-live="polite"></p>
+      <p id="history" class="hint" style="margin-top:8px"></p>
+    </section>
+    <section><h2 class="slab">Messaggio in TV</h2>
+      <input id="msg" maxlength="80" placeholder="Pausa, si mangia!" aria-label="Messaggio in TV" autocomplete="off">
+      <div class="row"><button id="msgOn" class="go">Mostra</button><button data-do="read">Leggi ad alta voce</button><button id="msgOff">Togli</button></div>
+    </section>
+    <section><button id="new" style="width:100%">Nuova partita</button></section>
+  </div>
+
+  <div id="remote" hidden>
+    <details><summary>Partita e quote</summary>
+      <p class="hint" style="margin-top:8px">Estrazione</p>
+      <div class="row" style="margin-top:4px"><button id="mApp">App</button><button id="mBag">Sacchetto</button></div>
+      <p class="hint" id="mh" style="margin-top:8px"></p>
+      <label for="secs">Automatico, almeno<select id="secs"><option value="6">6 secondi fra due numeri</option><option value="9" selected>9 secondi fra due numeri</option><option value="14">14 secondi fra due numeri</option><option value="20">20 secondi fra due numeri</option></select></label>
+      <div class="f">
+        <label for="cards">Cartelle vendute<input id="cards" type="number" min="0" step="1" inputmode="numeric"></label>
+        <label for="price">Prezzo a cartella (€)<input id="price" type="number" min="0" step="0.05" inputmode="decimal"></label>
+      </div>
+      <p class="hint" style="margin-top:12px">Quota di ogni premio. Con 0 il premio non si gioca; la tombola prende il resto.</p>
+      <div class="f" id="pcts"></div>
+    </details>
+    <details><summary>Voce</summary>
+      <label class="ck"><input type="checkbox" data-opt="talk">Attiva la voce</label>
+      <p class="hint" id="speechInfo"></p>
+      <label>Da dove esce<select data-opt="out"><option value="tv">Televisore</option><option value="cell">Questo telefono</option></select></label>
+      <label>Annuncio<select id="preset"><option value="num">Solo numero</option><option value="num,it">Numero, frase italiana</option><option value="num,dig,it,num">Numero, cifre, frase italiana, numero</option><option value="num,it,num">Numero, frase italiana, numero</option><option value="num,nap,num">Numero, frase napoletana, numero</option><option value="num,nap,it">Numero, napoletano, italiano</option><option value="it,num">Frase italiana, numero</option><option value="num,dig">Numero, cifre</option><option value="*">Personalizzato</option></select></label>
+      <div id="custom" hidden>
+        <p class="hint" style="margin-top:10px">La tua sequenza: tocca una parte per toglierla.</p>
+        <div id="seqView"></div>
+        <p class="hint" style="margin-top:10px">Aggiungi</p>
+        <div class="row" id="seqAdd" style="margin-top:4px"><button data-add="num">Numero</button><button data-add="dig">Cifre</button><button data-add="it">Frase italiana</button><button data-add="nap">Frase napoletana</button></div>
+      </div>
+      <div class="f">
+        <label>Primo numero<select data-opt="numRep" data-n><option value="1">Detto una volta</option><option value="2">Detto 2 volte</option><option value="3">Detto 3 volte</option></select></label>
+        <label>Annuncio intero<select data-opt="allRep" data-n><option value="1">Una volta</option><option value="2">Due volte</option></select></label>
+        <label>Pausa fra le parti<select data-opt="gap" data-n><option value="0">Nessuna</option><option value="350">Breve</option><option value="800">Media</option><option value="1500">Lunga</option></select></label>
+      </div>
+      <p id="say"></p>
+      <div class="row"><button data-do="test" class="go">Prova voce</button><button data-do="mute">Interrompi</button></div>
+      <label class="ck"><input type="checkbox" data-opt="wins">Annuncia i vincitori</label>
+      <details><summary>Voce, volume e velocità</summary>
+        <label for="voices">Voce da usare<select id="voices"><option value="">Automatica, italiano</option></select></label>
+        <div class="f" id="sliders"></div>
+      </details>
+    </details>
+    <details><summary>Aspetto</summary>
+      <div id="preview"></div><div id="swatches"></div>
+      <p class="hint" id="contrast"></p>
+      <details><summary>Personalizza i colori</summary><div class="f" id="colors"></div></details>
+      <div class="row"><button id="defaults">Ripristina aspetto e voce</button></div>
+    </details>
+    <details><summary>Schermo TV</summary>
+      <div class="row"><button data-do="full">Schermo intero</button><button data-do="exit">Esci da schermo intero</button></div>
+      <p class="hint" id="screenInfo" style="margin-top:8px"></p>
+      <div id="screenOpts"></div>
+      <label class="ck"><input id="smo" type="checkbox">Mostra e leggi la smorfia</label>
+      <label class="ck"><input id="mid" type="checkbox">Conto alla rovescia il 31 dicembre</label>
+      <div class="row"><button id="toTv">Anteprima sul telefono</button><button data-do="reload">Ricarica la pagina TV</button></div>
+    </details>
+    <details><summary>Collegamento</summary>
+      <p class="hint" id="link" style="margin-top:8px"></p>
+      <div class="row"><button data-do="qr">Mostra il QR sulla TV</button><button id="retry">Ricollega</button><button id="handover">Passa a un altro telefono</button></div>
+      <details><summary>Dettagli tecnici</summary><p class="hint" id="diag"></p></details>
+    </details>
+  </div>
+  <nav id="nav"><button>Gioca</button><button>Premi</button><button>Impostazioni</button></nav>
 </main>
 
 <div id="join" hidden style="max-width:460px;margin:auto;padding:12vh 20px">
@@ -372,7 +396,7 @@ dialog input{border-color:#c98d96;margin-top:12px}
 #tp i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
 #tp .cur{color:var(--sun);font-weight:700}
 #tp .won b{font-weight:500}
-.foot{display:flex;justify-content:space-between;font-size:1.1em}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;font-size:1.1em}
 .foot b{color:var(--sun)}
 #ov{position:absolute;top:0;right:0;bottom:0;left:0;background:var(--sun);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5vw;z-index:2}
 #ov h2{font-size:12vw;line-height:1.05;color:var(--red);overflow-wrap:anywhere}
@@ -5140,7 +5164,9 @@ var __spreadValues = (a, b) => {
     render();status();
     // Voce emessa da questo dispositivo: telefono, oppure regia locale sulla TV.
     if(!isHost()){
-      if(st.n.length===was+1){const v=st.n[was];setTimeout(()=>{if(st.n[st.n.length-1]===v)say(v)},display?0:950)}
+      clearTimeout(sayT);
+      if(st.n.length<was)hush();
+      if(st.n.length===was+1){const v=st.n[was];sayT=setTimeout(()=>{if(st.n[st.n.length-1]===v)say(v)},display?0:950)}
       else if(st.show&&st.show.id!==ws&&prefs().wins)speak(st.show.t+"! "+st.show.w);
     }
     return true;
@@ -5149,17 +5175,20 @@ var __spreadValues = (a, b) => {
     const alive=Date.now()-tvSeen<7500;
     if(!alive&&!display){ready=false;stopAuto()}
     const ok=ready&&alive&&lastAck===st.rev;
-    const label=released?"Ceduta":display?"Locale":!alive?"Attesa TV":!ready?"Occupata":!ok?"Invio…":info.qr?"QR attivo":"TV ✓ "+info.n;
+    const label=released?"Comandi ceduti":display?"Comandi sulla TV":!alive?"In attesa della TV":!ready?(info.owner&&info.owner!==me?"Comanda un altro telefono":"Mi sincronizzo…"):!ok?"Invio…":info.qr?"QR visibile sulla TV":"TV collegata";
     $("sync").textContent=label;
-    $("sync").style.color=ok?"#8ce6c2":"#ffda74";
-    $("link").textContent=code+" · "+(released?"Regia ceduta":ok?"TV sincronizzata":!ready&&alive?"Altra regia attiva":label);
+    $("sync").style.color=ok||display?"#8ce6c2":"#ffda74";
+    $("link").textContent="Stanza "+code+" · "+label;
     $("handover").hidden=display||!ok;
-    $("takeover").hidden=display||!(released||alive&&!ready);
-    $("takeover").textContent=released?"Riprendi la regia":"Prendi la regia";
-    $("diag").textContent="Stanza "+code+" · "+up.length+"/2 broker · revisione "+st.rev+" · conferma TV "+(lastAck<0?"—":lastAck);
+    $("takeover").hidden=display||!(released||alive&&!ready&&info.owner&&info.owner!==me);
+    $("takeover").textContent=released?"Riprendi i comandi":"Prendi i comandi";
+    $("back").hidden=!$("takeover").hidden||!(st.msg||info.qr&&!display||!$("ov").hidden);
+    $("diag").textContent="Server attivi "+up.length+" su 2 · revisione "+st.rev+" · confermata dalla TV "+(lastAck<0?"–":lastAck);
+    const local=prefs().out==="cell"&&!display;
     for(const el of document.querySelectorAll('#cmd button,#cmd input,#cmd select')){
-      if(el.closest('#nav')||['retry','toTv','takeover','msg','chk'].includes(el.id)||el===document.activeElement&&/^(text|number|range|color)$/.test(el.type))continue;
-      el.disabled=(el.id==='auto'&&!display&&!au&&(!ok||info.qr))||(!display&&!ready)||(el.id==='draw'&&st.n.length>=90)||(el.id==='undo'&&!st.n.length);
+      if(el.closest('#nav')||['retry','toTv','takeover','msg','chk','secs'].includes(el.id)||el.parentNode.className==='block'||el===document.activeElement&&/^(text|number|range|color)$/.test(el.type))continue;
+      if(local&&['test','repeat','mute'].includes(el.dataset.do)){el.disabled=el.dataset.do==='repeat'&&!st.n.length;continue}
+      el.disabled=(el.dataset.do==='repeat'&&!st.n.length)||(el.id==='auto'&&!display&&!au&&(!ok||info.qr))||(!display&&!ready)||(el.id==='draw'&&st.n.length>=90)||(el.id==='undo'&&!st.n.length);
     }
     $("ps").textContent = !window.crypto || !crypto.subtle ? "Questa pagina va aperta da un indirizzo https" : on ? "In attesa del telefono" : "Mi collego…";
   }, dial = function(host, port) {
@@ -5223,20 +5252,26 @@ var __spreadValues = (a, b) => {
     });
   }, render = function() {
     styleTV();
-    $("history").textContent=st.n.length?"In ordine di uscita · "+st.n.join("  ·  "):"";
+    $("history").textContent=st.n.length?"Usciti, in ordine: "+st.n.join(" · "):"";
 
     const n = st.n, l = n[n.length - 1];
     $("cn").textContent = l || "–";
     $("cs").textContent = l ? st.smorfia ? SM[l - 1][0] : "Ultimo numero" : "Pronti a partire";
-    $("ci").textContent = (l && st.smorfia ? SM[l - 1][1] + ". " : "") + "Usciti ".concat(n.length, ", ne restano ").concat(90 - n.length);
+    $("ci").textContent = (l && st.smorfia && SM[l - 1][0] !== SM[l - 1][1] ? SM[l - 1][1] : "");
+    $("ct").textContent = !n.length ? "Nessun numero uscito" : (n.length === 1 ? "Uscito 1" : "Usciti " + n.length) + (n.length === 89 ? ", ne resta 1" : ", ne restano " + (90 - n.length));
     const bag = st.mode === "bag";
     $("draw").hidden = bag;
-    $("auto").hidden = $("secs").hidden = bag;
+    $("auto").hidden = bag;
+    $("cb").className = "board" + (bag ? " bag" : "");
+    const g = cur();
+    $("gt").textContent = g ? "Si gioca: " + g.name + (g.a ? ", " + eur(g.a) : "") : "Tutti i premi assegnati";
+    $("gw").hidden = !g;
+    $("gw").dataset.win = g ? g.k : "";
     $("draw").disabled = n.length > 89;
     $("undo").disabled = !n.length;
     $("mApp").className = bag ? "" : "on";
     $("mBag").className = bag ? "on" : "";
-    $("mh").textContent = bag ? "Tocca sul tabellone il numero che hai pescato. Per toglierne uno, toccalo di nuovo." : "I numeri li sorteggia l'app. Il tabellone qui sotto serve solo per guardare.";
+    $("mh").textContent = bag ? "Peschi tu dal sacchetto: nella scheda Gioca tocca sul tabellone il numero uscito. Per toglierlo, toccalo di nuovo." : "I numeri li sorteggia l'app.";
     paint("cb", n);
     $("cp").innerHTML = prizes().map((p) => '<div class="pz"><div><b>'.concat(p.name).concat(p.a ? " " + eur(p.a) : "", "</b><small>").concat(p.w.length ? esc(p.w.join(", ")) + (p.w.length > 1 && p.a ? " (" + eur(p.a / p.w.length) + " a testa)" : "") : "Ancora da vincere", "</small></div>").concat(p.w.length ? '<button data-clr="'.concat(p.k, '">Togli</button><button data-win="').concat(p.k, '">Modifica</button>') : '<span></span><button class="'.concat(cur() && cur().k === p.k ? "go" : "", '" data-win="').concat(p.k, '">Assegna</button>'), "</div>")).join("");
     val("cards", st.cards || "");
@@ -5250,6 +5285,7 @@ var __spreadValues = (a, b) => {
     tv();
   }, tv = function() {
     const l = st.n[st.n.length - 1] || null, isNew = shown !== null && l && l !== shown.l && st.n.length > shown.c;
+    if (shown !== null && st.n.length < shown.c) { clearInterval(rolling); rolling = null; if (isHost()) hush(); }
     shown = { l, c: st.n.length };
     if(isNew&&isHost())$("pair").hidden=true;
     if (isNew && isTv()) {
@@ -5291,7 +5327,7 @@ var __spreadValues = (a, b) => {
     $("tl").innerHTML = n.slice(-6, -1).reverse().map((x, i) => '<span style="opacity:'.concat(1 - i * 0.13, '">').concat(x, "</span>")).join("");
     const c = cur();
     $("tp").innerHTML = prizes().map((p) => '<div class="'.concat(p.w.length ? "won" : c && c.k === p.k ? "cur" : "", '"><b>').concat(p.name, "</b><i>").concat(p.w.length ? esc(p.w.join(", ")) : c && c.k === p.k ? "si gioca ora" : "", "</i><span>").concat(p.a ? eur(p.a) : "", "</span></div>")).join("");
-    $("tc").innerHTML = "Usciti <b>".concat(n.length, "</b> su 90");
+    $("tc").innerHTML = (n.length === 1 ? "Uscito <b>" : "Usciti <b>").concat(n.length, "</b> su 90");
     clock();
     if(isHost())setTimeout(report,0);
   }, clock = function() {
@@ -5299,8 +5335,8 @@ var __spreadValues = (a, b) => {
     let t = p ? "Montepremi <b>".concat(eur(p), "</b>") : "";
     if (st.mid && d.getMonth() === 11 && d.getDate() === 31) {
       const s = Math.ceil((new Date(d.getFullYear() + 1, 0, 1) - d) / 1e3), z = (x) => String(x).padStart(2, "0");
-      t = "Al ".concat(d.getFullYear() + 1, " <b>").concat(z(Math.floor(s / 3600)), ":").concat(z(Math.floor(s / 60) % 60), ":").concat(z(s % 60), "</b>");
-    } else if (st.mid && d.getMonth() === 0 && d.getDate() === 1 && d.getHours() < 1) t = "<b>Buon anno!</b>";
+      t += (t ? " &nbsp; " : "") + "Al ".concat(d.getFullYear() + 1, " <b>").concat(z(Math.floor(s / 3600)), ":").concat(z(Math.floor(s / 60) % 60), ":").concat(z(s % 60), "</b>");
+    } else if (st.mid && d.getMonth() === 0 && d.getDate() === 1 && d.getHours() < 1) t += (t ? " &nbsp; " : "") + "<b>Buon anno!</b>";
     if (e.innerHTML !== t) e.innerHTML = t;
   }, overlay = function() {
     const o = $("ov"), s = st.show;
@@ -5324,60 +5360,102 @@ var __spreadValues = (a, b) => {
       clearTimeout(ovT);
       ovT = setTimeout(() => {
         if (!st.msg) o.hidden = true;
+        status();
       }, 9e3);
     } else if (!s || o.className === "m") {
       clearTimeout(ovT);
       o.hidden = true;
     }
-  }, speak = function(t, plain) {
+  }, speak = function(what, force) {
     if (display && ttsDead) return;
-    if (!t || !voice || (prefs().out==="cell") === display) return;
+    const parts = [].concat(what).filter(Boolean);
+    if (!parts.length || (!voice && !force) || (prefs().out === "cell") === display) return;
     const ss = window.speechSynthesis;
     if (!ss) { voiceHint(); note("Questo browser non ha la voce: apri la pagina in Chrome o Safari."); return; }
-    try {
-      const u = new SpeechSynthesisUtterance(t), p = prefs(), l = voices();
-      u.lang = "it-IT";
-      // Al secondo tentativo si lascia scegliere la voce al sistema.
-      const v = plain ? null : l.find(x => x.name+' · '+x.lang === p.speaker) || l.find(x => /^it/i.test(x.lang));
-      if (v) { u.voice = v; u.lang = v.lang.replace('_', '-'); }
-      u.rate = p.rate/100; u.volume = p.volume/100; u.pitch = p.pitch/100;
-      let started = false;
-      const mine = () => utter === u;
-      utter = u; // il riferimento evita che il browser scarti l'annuncio in corso
-      speechNote = 'Annuncio richiesto';
-      clearTimeout(speechT); clearTimeout(speakT);
-      const failed = () => {
-        if (!mine() || started) return;
-        if (!plain) return speak(t, true);
-        if (display && okPressed) { ttsFail(); return; }
-        speechNote = display ? 'La TV non emette la voce. Premi Abilita audio sulla TV, o scegli «Questo telefono».' : 'Il telefono non emette la voce. Controlla volume multimediale e modalità silenziosa, poi tocca Prova voce.';
-        note(speechNote); report(); voiceHint();
-      };
-      u.onstart = () => { started = true; if (!mine()) return; clearTimeout(speechT); speechNote = 'Voce avviata'; if (display && !screenNote) tip(''); report(); voiceHint(); };
-      u.onerror = e => {
-        if (!mine() || ['canceled','interrupted'].includes(e.error)) return;
-        clearTimeout(speechT);
-        if (e.error !== 'not-allowed' && !plain) return speak(t, true);
-        if (display && (e.error !== 'not-allowed' || okPressed)) { ttsFail(); return; }
-        speechNote = display ? 'Premi OK sulla TV per abilitare la voce' : 'Tocca Prova voce per abilitare l\'audio del telefono';
-        if (display) { tip(speechNote, 15000); voiceTip = true; $('tip').focus(); } else note(speechNote);
-        report(); voiceHint();
-      };
-      const start = () => { try { if (ss.resume) ss.resume(); ss.speak(u); } catch (e) {} speechT = setTimeout(failed, 3000); };
-      // cancel() seguito subito da speak() fa perdere l'annuncio su molti telefoni:
-      // si interrompe solo se serve, e si riparte dopo una breve pausa.
-      if (ss.speaking || ss.pending) { ss.cancel(); speakT = setTimeout(start, 150); }
-      else start();
-    } catch (e) {
-    }
+    const busy = talking || ss.speaking || ss.pending;
+    hush();
+    const id = job;
+    let i = 0, plain = false;
+    talking = true;
+    speechNote = "Annuncio richiesto";
+    const end = () => { if (id !== job) return; hush(); report(); voiceHint(); };
+    const fail = (msg) => { speechNote = msg; end(); };
+    const next = () => {
+      if (id !== job) return;
+      if (i >= parts.length) return end();
+      try {
+        const u = new SpeechSynthesisUtterance(parts[i]), p = prefs();
+        // Al secondo tentativo si lascia scegliere la voce al sistema.
+        const v = plain ? null : pickVoice(p);
+        u.lang = v ? v.lang.replace("_", "-") : "it-IT";
+        if (v) u.voice = v;
+        u.rate = p.rate / 100; u.volume = p.volume / 100; u.pitch = p.pitch / 100;
+        utter = u; // il riferimento evita che il browser scarti l'annuncio in corso
+        let started = false, over = false;
+        const mine = () => id === job && utter === u && !over;
+        const advance = () => {
+          if (!mine()) return;
+          over = true;
+          clearTimeout(speechT);
+          i++;
+          if (i < parts.length) speakT = setTimeout(next, prefs().gap); else end();
+        };
+        const retry = () => {
+          over = plain = true;
+          clearTimeout(speechT);
+          try { ss.cancel(); } catch (e) {}
+          speakT = setTimeout(next, 150);
+        };
+        u.onstart = () => {
+          if (!mine() || started) return;
+          started = true;
+          clearTimeout(speechT);
+          // Alcuni telefoni non segnalano la fine: dopo un tempo ragionevole si prosegue.
+          speechT = setTimeout(advance, 2500 + parts[i].length * 160 / u.rate);
+          speechNote = "Voce attiva";
+          if (i) return;
+          if (display && !screenNote) tip("");
+          report(); voiceHint();
+        };
+        u.onend = advance;
+        u.onerror = (e) => {
+          if (!mine()) return;
+          if (e.error !== "not-allowed" && !plain) return retry();
+          if (display && (e.error !== "not-allowed" || okPressed)) { hush(); return ttsFail(); }
+          fail(display ? "Premi OK sulla TV per abilitare la voce" : "Tocca Prova voce per abilitare l'audio del telefono");
+          if (display) { tip(speechNote, 15000); voiceTip = true; $("tip").focus(); } else note(speechNote);
+        };
+        speechT = setTimeout(() => {
+          if (!mine() || started) return;
+          if (!plain) return retry();
+          if (display && okPressed) { hush(); return ttsFail(); }
+          fail(display ? "La TV non emette la voce. Premi Abilita audio sulla TV, o scegli «Questo telefono»." : "Il telefono non emette la voce. Controlla volume multimediale e modalità silenziosa, poi tocca Prova voce.");
+          note(speechNote);
+        }, 3000);
+        if (ss.resume) ss.resume();
+        ss.speak(u);
+      } catch (e) {
+        end();
+      }
+    };
+    // cancel() seguito subito da speak() fa perdere l'annuncio su molti telefoni:
+    // dopo un'interruzione si aspetta un attimo.
+    if (busy) speakT = setTimeout(next, 150); else next();
   }, stopAuto = function() {
     clearInterval(au);
     au = null;
-    $("auto").textContent = "Automatico";
+    $("auto").textContent = "Auto";
     $("auto").className = "";
   }, startAuto = function() {
     clearInterval(au);
-    au = setInterval(()=>{if(!display&&(!ready||Date.now()-tvSeen>7500||info.qr))stopAuto();else if(display||lastAck===st.rev)draw()},$("secs").value*1000);
+    nextAt = performance.now() + $("secs").value * 1000;
+    au = setInterval(() => {
+      if (!display && (!ready || Date.now() - tvSeen > 7500 || info.qr)) return stopAuto();
+      if (!display && lastAck !== st.rev) return;
+      // Mentre la voce parla, su TV o telefono, il prossimo numero aspetta.
+      if (talking || !display && info.busy) { nextAt = Math.max(nextAt, performance.now() + 1000); return; }
+      if (performance.now() >= nextAt) { nextAt = performance.now() + $("secs").value * 1000; draw(); }
+    }, 250);
     wake();
     $("auto").textContent = "Ferma";
     $("auto").className = "on";
@@ -5390,7 +5468,7 @@ var __spreadValues = (a, b) => {
     if (name !== false) $("dn").focus();
   }, check = function() {
     const a = [...new Set(($("chk").value.match(/\d+/g) || []).map(Number))], bad = a.filter((x) => x < 1 || x > 90), no = a.filter((x) => x > 0 && x < 91 && !st.n.includes(x));
-    $("chr").textContent = !a.length ? "" : bad.length ? "Fuori dal tabellone: ".concat(bad.join(", ")) : no.length ? "Non ancora usciti: ".concat(no.join(", ")) : "Tutti usciti (".concat(a.length, ")");
+    $("chr").textContent = !a.length ? "" : bad.length ? "Fuori dal tabellone: ".concat(bad.join(", ")) : no.length ? "Non ancora usciti: ".concat(no.join(", ")) : a.length === 1 ? "Sì, è uscito" : "Sì, sono usciti tutti e " + a.length;
   }, view = function() {
     const t = isTv();
     $("tv").hidden = !t;
@@ -5403,7 +5481,7 @@ var __spreadValues = (a, b) => {
   };
   const $ = (i) => document.getElementById(i);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
-  const SM = "L'Italia|L'Italia\n'A piccerella|La bambina\n'A gatta|La gatta\n'O puorco|Il maiale\n'A mano|La mano\nChella ca guarda 'nterra|Quella che guarda a terra\n'O vasetto|Il vasetto\n'A Maronna|La Madonna\n'A figliata|La figliolanza\n'E fasule|I fagioli\n'E suricille|I topolini\n'O surdato|Il soldato\nSant'Antonio|Sant'Antonio\n'O mbriaco|L'ubriaco\n'O guaglione|Il ragazzo\n'O culo|Il sedere\n'A disgrazia|La disgrazia\n'O sanghe|Il sangue\n'A resata|La risata\n'A festa|La festa\n'A femmena annura|La donna nuda\n'O pazzo|Il pazzo\n'O scemo|Lo scemo\n'E gguardie|Le guardie\nNatale|Natale\nNanninella|Annina\n'O cantero|Il vaso da notte\n'E zizze|Il seno\n'O pate d''e criature|Il padre dei bambini\n'E palle d''o tenente|Le palle del tenente\n'O padrone 'e casa|Il padrone di casa\n'O capitone|Il capitone\nLl'anne 'e Cristo|Gli anni di Cristo\n'A capa|La testa\nL'aucelluzzo|L'uccellino\n'E castagnelle|Le nacchere\n'O monaco|Il frate\n'E mmazzate|Le botte\n'A funa 'nganna|La corda al collo\n'A paposcia|L'ernia\n'O curtiello|Il coltello\n'O ccafè|Il caffè\n'Onna Pereta fore 'o barcone|Donna Pereta al balcone\n'E ccancelle|Le inferriate\n'O vino buono|Il vino buono\n'E denare|I soldi\n'O muorto|Il morto\n'O muorto che parla|Il morto che parla\n'O piezzo 'e carne|Il pezzo di carne\n'O ppane|Il pane\n'O ciardino|Il giardino\n'A mamma|La mamma\n'O viecchio|Il vecchio\n'O cappiello|Il cappello\n'A museca|La musica\n'A caruta|La caduta\n'O scartellato|Il gobbo\n'O paccotto|Il pacchetto\n'E pile|I peli\n'O lamento|Il lamento\n'O cacciatore|Il cacciatore\n'O muorto acciso|Il morto ammazzato\n'A sposa|La sposa\n'A sciammeria|La marsina\n'O chianto|Il pianto\n'E ddoie zetelle|Le due zitelle\n'O totaro int''a chitarra|Il totano nella chitarra\n'A zuppa cotta|La zuppa cotta\nSott'e 'ncoppa|Sottosopra\n'O palazzo|Il palazzo\nL'ommo 'e merda|L'uomo senza valore\n'A meraviglia|Lo stupore\n'O spitale|L'ospedale\n'A rotta|La grotta\nPullecenella|Pulcinella\n'A funtana|La fontana\n'E riavulille|I diavoletti, le gambe delle donne\n'A bella figliola|La bella ragazza\n'O mariuolo|Il ladro\n'A vocca|La bocca\n'E sciure|I fiori\n'A tavula 'mbandita|La tavola imbandita\n'O maletiempo|Il maltempo\n'A cchiesa|La chiesa\nLl'aneme 'o priatorio|Le anime del purgatorio\n'A puteca|La bottega\n'E perucchie|I pidocchi\n'E casecavalle|I caciocavalli\n'A vecchia|La vecchia\n'A paura|La paura".split("\n").map((x) => x.split("|"));
+  const SM = "L'Italia|L'Italia\n'A piccerella|La bambina\n'A jatta|La gatta\n'O puorco|Il maiale\n'A mano|La mano\nChella ca guarda 'nterra|Quella che guarda a terra\n'O vasetto|Il vasetto\n'A Maronna|La Madonna\n'A figliata|La figliolanza\n'E fasule|I fagioli\n'E suricille|I topolini\n'O surdato|Il soldato\nSant'Antonio|Sant'Antonio\n'O 'mbriaco|L'ubriaco\n'O guaglione|Il ragazzo\n'O culo|Il sedere\n'A disgrazia|La disgrazia\n'O ssanghe|Il sangue\n'A resata|La risata\n'A festa|La festa\n'A femmena annura|La donna nuda\n'O pazzo|Il pazzo\n'O scemo|Lo scemo\n'E gguardie|Le guardie\nNatale|Natale\nNanninella|Annina\n'O cantero|Il vaso da notte\n'E zizze|Il seno\n'O pate d' 'e criature|Il padre dei bambini\n'E ppalle d' 'o tenente|Le palle del tenente\n'O padrone 'e casa|Il padrone di casa\n'O capitone|Il capitone\nLl'anne 'e Cristo|Gli anni di Cristo\n'A capa|La testa\nL'aucelluzzo|L'uccellino\n'E ccastagnelle|Le nacchere\n'O monaco|Il frate\n'E mmazzate|Le botte\n'A funa 'nganna|La corda al collo\n'A paposcia|L'ernia\n'O curtiello|Il coltello\n'O ccafè|Il caffè\n'Onna Pereta fore 'o barcone|Donna Pereta al balcone\n'E ccancelle|La prigione\n'O vvino buono|Il vino buono\n'E denare|I soldi\n'O muorto|Il morto\n'O muorto che parla|Il morto che parla\n'O piezzo 'e carne|Il pezzo di carne\n'O ppane|Il pane\n'O ciardino|Il giardino\n'A mamma|La mamma\n'O viecchio|Il vecchio\n'O cappiello|Il cappello\n'A museca|La musica\n'A caruta|La caduta\n'O scartellato|Il gobbo\n'O paccotto|Il pacchetto\n'E pile|I peli\n'O lamento|Il lamento\n'O cacciatore|Il cacciatore\n'O muorto acciso|Il morto ammazzato\n'A sposa|La sposa\n'A sciammeria|La marsina\n'O chianto|Il pianto\n'E ddoie zetelle|Le due zitelle\n'O totaro int' 'a chitarra|Il totano nella chitarra\n'A zuppa cotta|La zuppa cotta\nSott'e 'ncoppa|Sottosopra\n'O palazzo|Il palazzo\nL'ommo 'e merda|L'uomo senza valore\n'A meraviglia|La meraviglia\n'O spitale|L'ospedale\n'A rotta|La grotta\nPullecenella|Pulcinella\n'A funtana|La fontana\n'E riavulille|I diavoletti\n'A bella figliola|La bella ragazza\n'O mariuolo|Il ladro\n'A vocca|La bocca\n'E sciure|I fiori\n'A tavula 'mbandita|La tavola imbandita\n'O maletiempo|Il maltempo\n'A cchiesa|La chiesa\nLl'aneme d' 'o priatorio|Le anime del purgatorio\n'A puteca|La bottega\n'E perucchie|I pidocchi\n'E casecavalle|I caciocavalli\n'A vecchia|La vecchia\n'A paura|La paura".split("\n").map((x) => x.split("|"));
   const PZ = [["ambo", "Ambo"], ["terna", "Terna"], ["quaterna", "Quaterna"], ["cinquina", "Cinquina"], ["tombola", "Tombola"], ["tombolino", "Tombolino"]];
   const fresh = () => ({ rev: 0, n: [], mode: "app", cards: 0, price: 0, pct: { ambo: 10, terna: 15, quaterna: 20, cinquina: 25, tombolino: 0 }, win: {}, msg: "", smorfia: true, mid: true, show: null });
   const ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -5570,7 +5648,26 @@ var __spreadValues = (a, b) => {
   setInterval(() => {
     if (isTv()) clock();
   }, 1e3);
-  const say = (n) => speak(n + (prefs().reading!=="num" && st.smorfia ? ". " + SM[n - 1][prefs().reading==="nap"?0:1] : ""));
+  const DIG = ["zero", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove"];
+  // Gli apostrofi iniziali confondono le voci italiane.
+  const napSay = (x) => x.replace(/' '/g, "").replace(/^Ll'/, "L'").replace(/(^|\s)'/g, "$1");
+  const piece = (k, n, aloud) => k === "num" ? String(n) : k === "dig" ? (n < 10 ? "" : String(n).split("").map((d) => DIG[d]).join(", ")) : !st.smorfia ? "" : k === "it" ? SM[n - 1][1] : aloud ? napSay(SM[n - 1][0]) : SM[n - 1][0];
+  // Annuncio di un numero secondo la sequenza scelta: un elemento per ogni parte.
+  function announce(n, aloud) {
+    const p = prefs();
+    let a = [];
+    String(p.seq).split(",").forEach((k) => {
+      const t = piece(k, n, aloud);
+      if (t && t !== a[a.length - 1]) a.push(t);
+    });
+    if (!a.length) a = [String(n)];
+    const at = a.indexOf(String(n));
+    if (at >= 0) for (let i = 1; i < p.numRep; i++) a.splice(at, 0, String(n));
+    if (p.allRep > 1) a = a.concat(a);
+    return a;
+  }
+  // Senza pausa le parti si uniscono in un solo annuncio, piu' scorrevole.
+  const say = (n, force) => { const a = announce(n, true); speak(prefs().gap ? a : a.join(". "), force); };
   $("draw").onclick = () => draw();
   $("undo").onclick = () => {
     stopAuto();
@@ -5626,7 +5723,7 @@ var __spreadValues = (a, b) => {
       $("dy").click();
     }
   };
-  $("cp").onclick = (e) => {
+  $("cp").onclick = $("gw").onclick = (e) => {
     const k = e.target.dataset.win, c = e.target.dataset.clr;
     if (c) return save((s) => {
       delete s.win[c];
@@ -5766,11 +5863,11 @@ const themes=[
 ["Carta","#fff7e6","#efdec4","#f2e7d2","#8c1832","#322420","#132f50","#554533"],
 ["Contrasto","#000000","#101010","#222222","#ffff00","#ffffff","#00ffff","#ffffff"]];
 const colors=['red','deep','cell','sun','white','ball','idle'];
-const base={talk:false,out:'tv',wins:true,speaker:'',reading:'it',volume:100,rate:92,pitch:100,zoom:100,big:100,plain:false,anim:true,recent:true,awards:true,tools:true};
+const base={talk:false,out:'tv',wins:true,speaker:'',seq:'num,dig,it,num',custom:false,numRep:1,allRep:1,gap:350,cellSpeaker:'',volume:100,rate:92,pitch:100,zoom:100,big:100,plain:false,anim:true,recent:true,awards:true,tools:true};
 function palette(i){const p={};colors.forEach((k,j)=>p[k]=themes[i][j+1]);return p}
 const prefs=()=>Object.assign({},base,palette(0),st.opts);
-let released=false,taking=false,tvVoices='',speechT=null,speakT=null,ttsDead=false,okPressed=false,voiceTip=false,deadSeen=false,utter=null,unlockU=null,noteT=null,tipT=null,lastDraw=-1e4,pairTouched=false,unlocked=false;let lastAck=-1,ready=false,owner='',info={},speechNote='',screenNote='',command='',nonce='',lastSeen=0;
-const panes=[document.querySelector('.cols>div'),document.querySelector('.cols>div+div'),$('remote')];
+let released=false,taking=false,tvVoices='',speechT=null,speakT=null,sayT=null,talking=false,job=0,nextAt=0,ttsDead=false,okPressed=false,voiceTip=false,deadSeen=false,utter=null,unlockU=null,noteT=null,tipT=null,lastDraw=-1e4,pairTouched=false,unlocked=false;let lastAck=-1,ready=false,owner='',info={},speechNote='',screenNote='',command='',nonce='',lastSeen=0;
+const panes=[$('play'),$('prizes'),$('remote')];
 const tabs=Array.from(document.querySelectorAll('#nav button'));
 function tab(i){panes.forEach((p,j)=>p.hidden=i!==j);tabs.forEach((b,j)=>b.classList.toggle('active',i===j));window.scrollTo(0,0)}
 tabs.forEach((b,i)=>b.onclick=()=>tab(i));tab(0);
@@ -5778,20 +5875,33 @@ $('swatches').innerHTML=themes.map((p,i)=>'<button style="background:'+p[1]+';co
 Array.from($('swatches').children).forEach((b,i)=>b.onclick=()=>change(palette(i)));
 $('colors').innerHTML=colors.map((k,i)=>'<label>'+['Sfondo','Premi','Caselle','Estratti','Testi','Ultimo','Da estrarre'][i]+'<input type="color" data-opt="'+k+'"></label>').join('');
 function slider(k,label,min,max){return '<label>'+label+' <output id="out'+k+'"></output><input type="range" min="'+min+'" max="'+max+'" step="1" data-opt="'+k+'"></label>'}
-$('sliders').innerHTML=slider('volume','Volume voce',0,100)+slider('rate','Velocità',55,165)+slider('pitch','Tono',50,160);
-$('screenOpts').innerHTML='<div class="f">'+slider('zoom','Numeri',75,119)+slider('big','Ultima pallina',75,120)+'</div>'+['plain','anim','recent','awards','tools'].map((k,i)=>'<label class="ck"><input type="checkbox" data-opt="'+k+'">'+['Caratteri lineari','Animazione estrazione','Ultimi cinque numeri','Pannello premi','Comandi locali TV'][i]+'</label>').join('');
+$('sliders').innerHTML=slider('volume','Volume',0,100)+slider('rate','Velocità',55,165)+slider('pitch','Tono',50,160);
+$('screenOpts').innerHTML='<div class="f">'+slider('zoom','Numeri del tabellone',75,119)+slider('big','Ultimo numero',75,120)+'</div>'+['plain','anim','recent','awards','tools'].map((k,i)=>'<label class="ck"><input type="checkbox" data-opt="'+k+'">'+['Caratteri semplici','Animazione dell\'estrazione','Ultimi cinque numeri','Pannello dei premi','Pulsanti sulla TV'][i]+'</label>').join('');
 for(const k of ['smo','mid'])$('screenOpts').appendChild($(k).parentNode);
 function change(p){if(save(s=>{s.opts=Object.assign(prefs(),p)})){voiceList();voiceHint()}}
 const fields=Array.from(document.querySelectorAll('[data-opt]'));
 fields.forEach(e=>{
  const k=e.dataset.opt;
  e.oninput=()=>{if(e.type==='range')$('out'+k).textContent=e.value+'%'};
- e.onchange=()=>change(k==='out'?{out:e.value,talk:true}:{[k]:e.type==='checkbox'?e.checked:e.type==='range'?+e.value:e.value});
+ e.onchange=()=>change(k==='out'?{out:e.value,talk:true}:{[k]:e.type==='checkbox'?e.checked:e.type==='range'||'n' in e.dataset?+e.value:e.value});
 });
-$('defaults').onclick=()=>ask('Ripristinare colori, voce e schermo iniziali?',false,()=>save(s=>{s.opts={}}));
+const SEQ={num:'Numero',dig:'Cifre',it:'Frase italiana',nap:'Frase napoletana'};
+const seq=()=>String(prefs().seq).split(',').filter(k=>SEQ[k]);
+$('preset').onchange=e=>change(e.target.value==='*'?{custom:true}:{custom:false,seq:e.target.value});
+$('seqAdd').onclick=e=>{const k=e.target.dataset.add;if(!k)return;const l=seq();if(l.length>=6)return note('Al massimo 6 parti.');change({seq:l.concat(k).join(',')})};
+$('seqView').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;const l=seq();if(l.length<2)return note('Serve almeno una parte.');l.splice(+i,1);change({seq:l.join(',')})};
+$('voices').onchange=e=>change({[prefs().out==='cell'?'cellSpeaker':'speaker']:e.target.value});
+function seqUI(){
+ const p=prefs(),e=$('preset'),known=Array.from(e.options).some(o=>o.value===p.seq);
+ e.value=p.custom||!known?'*':p.seq;
+ $('custom').hidden=e.value!=='*';
+ $('seqView').innerHTML=seq().map((k,i)=>'<button class="on" data-i="'+i+'" aria-label="Togli '+SEQ[k]+'">'+SEQ[k]+' ×</button>').join('');
+ $('say').textContent='Esempio: '+announce(47).join('. ');
+}
+$('defaults').onclick=()=>ask('Ripristinare aspetto, schermo e voce iniziali?',false,()=>save(s=>{s.opts={}}));
 // iOS concede la voce solo se la prima volta parte da un tocco.
 addEventListener('click',e=>{
- if(display||unlocked||prefs().out!=='cell'||!prefs().talk||!window.speechSynthesis)return;
+ if(display||unlocked||prefs().out!=='cell'||!window.speechSynthesis)return;
  unlocked=true;
  // I pulsanti della voce parlano gia' dentro il tocco: sbloccano da soli.
  if(e.target.closest&&e.target.closest('[data-do]'))return;
@@ -5806,15 +5916,26 @@ function styleTV(){
  t.style.setProperty('--zoom',p.zoom/100);t.style.setProperty('--big',p.big/100);
  t.classList.toggle('plain',p.plain);
  $('tl').hidden=!p.recent;$('tp').hidden=!p.awards;showTools();
- if(voice&&(!p.talk||(p.out==='cell')===display)&&window.speechSynthesis)speechSynthesis.cancel();
+ if(voice&&(!p.talk||(p.out==='cell')===display)){clearTimeout(sayT);hush()}
  voice=p.talk;
  if(display){$('voice').hidden=ttsDead||p.out==='cell';if(voiceTip&&!ttsDead&&(p.out==='cell'||!p.talk))tip('')}
  $('voice').textContent=voice?'Prova voce':'Abilita audio';
  fields.forEach(e=>{const k=e.dataset.opt;if(e.type==='checkbox')e.checked=p[k];else if(e.type!=='range'||document.activeElement!==e)e.value=p[k];if(e.type==='range')e.oninput()});
+ seqUI();
  $('preview').style.background=p.red;
  $('preview').innerHTML=[[p.cell,p.idle,16],[p.sun,ink(p.sun),47],[p.ball,ink(p.ball),90]].map(a=>'<b style="background:'+esc(a[0])+';color:'+esc(a[1])+'">'+a[2]+'</b>').join('');
  $('contrast').textContent=[[p.cell,p.idle],[p.red,p.white],[p.deep,p.white],[p.deep,p.sun],[p.red,p.sun]].some(a=>{let x=lum(a[0]),y=lum(a[1]);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)<3})?'Attenzione, alcuni colori sono poco leggibili.':'';
 }
+// Ferma la voce e annulla le parti rimaste.
+function hush(){
+ job++;clearTimeout(speechT);clearTimeout(speakT);utter=null;
+ const ss=window.speechSynthesis;
+ if(ss&&(talking||ss.speaking||ss.pending))try{ss.cancel()}catch(e){}
+ talking=false;
+}
+const isIt=v=>/^it([-_]|$)/i.test(v.lang||'');
+const voiceName=v=>v.name+' · '+v.lang;
+function pickVoice(p){const l=voices(),w=p.out==='cell'?p.cellSpeaker||p.speaker:p.speaker;return l.find(v=>voiceName(v)===w)||l.find(isIt)}
 function voices(){try{return speechSynthesis.getVoices()}catch(e){return []}}
 function tip(msg,ms){clearTimeout(tipT);voiceTip=false;$('tip').hidden=!msg;$('tip').textContent=msg;if(ms)tipT=setTimeout(()=>tip(''),ms)}
 // La TV dichiara la sintesi vocale ma non la fa funzionare: si smette di chiedere OK.
@@ -5825,11 +5946,12 @@ function ttsFail(){
 function note(msg){if(display)return;$('note').hidden=false;$('note').textContent=msg;clearTimeout(noteT);noteT=setTimeout(()=>$('note').hidden=true,4000)}
 // Senza telefono collegato i comandi locali restano sempre disponibili.
 function showTools(){$('tools').hidden=display&&!!owner&&!prefs().tools}
-function voiceNames(){return voices().map(v=>v.name+' · '+v.lang).slice(0,100)}
+// Le italiane per prime: su Android le voci possono essere centinaia.
+function voiceNames(){const l=voices();return l.filter(isIt).concat(l.filter(v=>!isIt(v))).map(voiceName).slice(0,100)}
 function voiceKey(){const l=voiceNames();return l.length+':'+l.join('').length}
 function report(withVoices){
  if(!isHost()||rolling)return;
- const o={t:'ack',rev:st.rev,n:st.n.length,owner,dead:ttsDead,speech:window.speechSynthesis?speechNote:'Questa TV non ha la sintesi vocale: scegli «Questo telefono».',screen:screenNote||(document.fullscreenElement?'Schermo intero attivo':'Vista browser'),qr:!$('pair').hidden};
+ const o={t:'ack',rev:st.rev,n:st.n.length,owner,dead:ttsDead,busy:talking,speech:window.speechSynthesis?speechNote:'Questa TV non ha la sintesi vocale: scegli «Questo telefono».',screen:screenNote||(document.fullscreenElement?'La TV è a schermo intero':'La TV mostra le barre del browser'),qr:!$('pair').hidden};
  // L'elenco delle voci pesa: si manda solo a chi non lo ha gia'.
  if(withVoices===true){o.voices=voiceNames();o.vk=voiceKey()}
  send(o);
@@ -5850,10 +5972,10 @@ function execute(before){
 }
 function vocal(k,text){
  if(k==='test'&&display)ttsDead=false;
- if(k==='test')speak('Prova voce. Quarantasette!');
- if(k==='repeat'&&st.n.length)say(st.n[st.n.length-1]);
- if(k==='mute'&&window.speechSynthesis){clearTimeout(speechT);clearTimeout(speakT);utter=null;speechSynthesis.cancel();speechNote='Voce interrotta'}
- if(k==='read')speak(text);
+ if(k==='test')say(st.n[st.n.length-1]||47,true);
+ if(k==='repeat'&&st.n.length)say(st.n[st.n.length-1],true);
+ if(k==='mute'){clearTimeout(sayT);hush();speechNote='Voce interrotta';report();voiceHint()}
+ if(k==='read')speak(text,true);
 }
 async function fullTV(){
  try{await document.documentElement.requestFullscreen();screenNote='';tip('')}
@@ -5866,32 +5988,44 @@ function act(k){
  const text=k==='read'?$('msg').value.trim():'';
  if(k==='read'&&!text)return note('Scrivi prima il messaggio.');
  if(['qr','close','read','reload'].includes(k))stopAuto();
+ // Con la voce sul telefono questi comandi restano qui, anche senza TV collegata.
+ if(!display&&prefs().out==='cell'&&['test','repeat','mute'].includes(k))return vocal(k,text);
  const sent=save(s=>{
  if(['read','test','repeat'].includes(k))s.opts=Object.assign(prefs(),{talk:true});
  if(k==='close'){s.msg='';s.show=null}
  s.action={k,id:me+Date.now(),rev:s.rev+1,text};
  });
- if(sent&&!display&&prefs().out==='cell')vocal(k,text);
+ if(!sent)return;
+ if(display){
+  if(k==='full')fullTV();
+  if(k==='exit'&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  if(k==='qr'){go('tv');$('pair').hidden=false}
+  if(k==='reload')location.reload();
+  if(k==='close')$('ov').hidden=true;
+ }
+ if(display||prefs().out==='cell')vocal(k,text);
+ status();
 }
 document.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>act(b.dataset.do));
-$('handover').onclick=()=>ask("Cedere la regia? Inquadra il QR con il nuovo telefono.",false,()=>{
+$('handover').onclick=()=>ask("Passare i comandi? Poi inquadra il QR sulla TV con l'altro telefono.",false,()=>{
  if(!ready||lastAck!==st.rev)return;
  stopAuto();released=true;ready=false;send({t:'leave'});status()
 });
-$('takeover').onclick=()=>{released=false;taking=true;$('link').textContent='Chiedo la regia…';hello()};
+$('takeover').onclick=()=>{released=false;taking=true;$('link').textContent='Chiedo i comandi…';hello()};
 $('retry').onclick=()=>{hello();if(ready)send({t:'s',s:st})};
 let tvNames=[];
 function voiceList(){
  const l=prefs().out==='cell'?voiceNames():tvNames,k=JSON.stringify(l),e=$('voices');
  if(e.dataset.list!==k){e.dataset.list=k;e.length=1;l.forEach(v=>e.add(new Option(v,v)))}
- e.value=prefs().speaker;if(e.selectedIndex<0)e.selectedIndex=0;
+ e.value=prefs().out==='cell'?prefs().cellSpeaker||prefs().speaker:prefs().speaker;if(e.selectedIndex<0)e.selectedIndex=0;
 }
 function voiceHint(){
  if(display)return;
- $('speechInfo').textContent=prefs().out==='cell'?(window.speechSynthesis?(voices().length&&!voices().some(v=>/^it/i.test(v.lang))?'Nessuna voce italiana su questo telefono: installala dalle impostazioni di sintesi vocale. ':'')+(speechNote||'La voce esce da questo telefono: alza il volume multimediale e togli la modalità silenziosa.'):'Questo browser non ha la voce: apri la pagina in Chrome o Safari.'):info.speech||'Se la TV resta muta, premi una volta Abilita audio sulla TV.';
+ if(!prefs().talk){$('speechInfo').textContent='La voce è spenta. Ripeti e Prova voce funzionano lo stesso.';return}
+ $('speechInfo').textContent=prefs().out==='cell'?(window.speechSynthesis?(voices().length&&!voices().some(isIt)?'Nessuna voce italiana su questo telefono: installala dalle impostazioni di sintesi vocale. ':'')+(speechNote||'La voce esce da questo telefono: alza il volume multimediale e togli la modalità silenziosa.'):'Questo browser non ha la voce: apri la pagina in Chrome o Safari.'):info.speech||'Se la TV resta muta, premi una volta Abilita audio sulla TV.';
 }
 function feedback(o){
- if(o.dead&&!deadSeen&&prefs().out==='tv'&&prefs().talk)note('La TV non riesce a parlare: in Regia TV scegli «Questo telefono».');
+ if(o.dead&&!deadSeen&&prefs().out==='tv'&&prefs().talk)note('La TV non riesce a parlare: in Impostazioni, Voce, scegli «Questo telefono».');
  deadSeen=!!o.dead;
  info=o;tvSeen=Date.now();lastAck=o.rev;
  if(o.voices){tvNames=o.voices;tvVoices=o.vk}
@@ -5900,15 +6034,15 @@ function feedback(o){
 }
 
   const display=location.hash==='#tv'||location.hash==='#comandi';
-  if(display)$("toTv").textContent="Tabellone";
+  if(display){$("toTv").textContent="Tabellone";document.querySelector("#cmd header").appendChild($("toTv"))}
   const isHost=()=>display&&isTv();
   if(!display){
     $('qrb').hidden=true;$('voice').hidden=true;
     $('tools').style.opacity=1;
     $('tools').hidden=false;
   }
-  $('toCmd').textContent=display?'Regia locale':'Torna alla regia';
-  $('toCmd').onclick=()=>{if(display&&owner){tip('Regia attiva sul telefono',4000);return}go(display?'comandi':'r='+code)};
+  $('toCmd').textContent=display?'Comandi':'Torna ai comandi';
+  $('toCmd').onclick=()=>{if(display&&owner){tip('I comandi sono sul telefono',4000);return}go(display?'comandi':'r='+code)};
   $('toTv').onclick=()=>{stopAuto();go(display?'tv':'anteprima');$('pair').hidden=true;$('tools').hidden=false};
   $('voice').onclick=()=>{
     okPressed=true;
