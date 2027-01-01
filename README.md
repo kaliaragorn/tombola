@@ -23,7 +23,7 @@ TV e telefono non devono essere sulla stessa rete: basta che entrambi siano su i
 - **Voce** dalla TV o dal telefono, con annuncio componibile, per esempio "47. quattro, sette. Il morto. 47".
 - **Premi**: ambo, terna, quaterna, cinquina, tombola e tombolino, con montepremi, quote e vincitori.
 - **Controllo delle vincite**: scrivi i numeri chiamati e vedi se sono usciti davvero.
-- **Messaggi a tutto schermo**, temi e colori, conto alla rovescia il 31 dicembre.
+- **Messaggi a tutto schermo**, temi e colori, conto alla rovescia con etichetta, data e ora a scelta.
 - **Ripresa**: la partita resta salvata anche se ricarichi la pagina o cade la connessione.
 
 ## Come funziona

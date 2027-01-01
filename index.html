@@ -357,7 +357,14 @@ dialog input{border-color:#8fa2b8;margin-top:12px}
       <p class="hint" id="screenInfo" style="margin-top:8px"></p>
       <div id="screenOpts"></div>
       <label class="ck"><input id="smo" type="checkbox">Mostra e leggi la smorfia</label>
-      <label class="ck"><input id="mid" type="checkbox">Conto alla rovescia il 31 dicembre</label>
+      <label class="ck"><input id="cdOn" type="checkbox">Conto alla rovescia</label>
+      <div id="cdBox" hidden>
+        <div class="f">
+          <label for="cdLabel">Etichetta<input id="cdLabel" maxlength="30" placeholder="Si mangia" autocomplete="off"></label>
+          <label for="cdAt">Scadenza<input id="cdAt" type="datetime-local"></label>
+        </div>
+        <p class="hint" id="cdInfo" style="margin-top:8px"></p>
+      </div>
       <div class="row"><button id="toTv">Anteprima sul telefono</button><button data-do="reload">Ricarica la pagina TV</button></div>
     </details>
     <details><summary>Collegamento</summary>
@@ -5186,7 +5193,7 @@ var __spreadValues = (a, b) => {
     $("diag").textContent="Server attivi "+up.length+" su 2 · revisione "+st.rev+" · confermata dalla TV "+(lastAck<0?"–":lastAck);
     const local=prefs().out==="cell"&&!display;
     for(const el of document.querySelectorAll('#cmd button,#cmd input,#cmd select')){
-      if(el.closest('#nav')||['retry','toTv','takeover','msg','chk','secs'].includes(el.id)||el.parentNode.className==='block'||el===document.activeElement&&/^(text|number|range|color)$/.test(el.type))continue;
+      if(el.closest('#nav')||['retry','toTv','takeover','msg','chk','secs'].includes(el.id)||el.parentNode.className==='block'||el===document.activeElement&&/^(text|number|range|color|datetime-local)$/.test(el.type))continue;
       if(local&&['test','repeat','mute'].includes(el.dataset.do)){el.disabled=el.dataset.do==='repeat'&&!st.n.length;continue}
       el.disabled=(el.dataset.do==='repeat'&&!st.n.length)||(el.id==='auto'&&!display&&!au&&(!ok||info.qr))||(!display&&!ready)||(el.id==='draw'&&st.n.length>=90)||(el.id==='undo'&&!st.n.length);
     }
@@ -5277,7 +5284,12 @@ var __spreadValues = (a, b) => {
     val("cards", st.cards || "");
     val("price", st.price || "");
     val("smo", st.smorfia);
-    val("mid", st.mid);
+    const k = st.cd || {}, k2 = (x) => String(x).padStart(2, "0"), dt = k.t ? new Date(k.t) : null;
+    val("cdOn", !!k.on);
+    val("cdLabel", k.label || "");
+    val("cdAt", dt ? dt.getFullYear() + "-" + k2(dt.getMonth() + 1) + "-" + k2(dt.getDate()) + "T" + k2(dt.getHours()) + ":" + k2(dt.getMinutes()) : "");
+    $("cdBox").hidden = !k.on;
+    $("cdInfo").textContent = !dt ? "Scegli data e ora: finché manca, in TV non compare nulla." : k.t <= Date.now() ? "Questa scadenza è già passata." : "In TV compare in basso a destra, accanto al montepremi.";
     PZ.forEach(([k]) => {
       if (k !== "tombola") val("p-" + k, st.pct[k]);
     });
@@ -5331,12 +5343,14 @@ var __spreadValues = (a, b) => {
     clock();
     if(isHost())setTimeout(report,0);
   }, clock = function() {
-    const d = /* @__PURE__ */ new Date(), e = $("tm"), p = pot();
+    const e = $("tm"), p = pot(), k = st.cd;
     let t = p ? "Montepremi <b>".concat(eur(p), "</b>") : "";
-    if (st.mid && d.getMonth() === 11 && d.getDate() === 31) {
-      const s = Math.ceil((new Date(d.getFullYear() + 1, 0, 1) - d) / 1e3), z = (x) => String(x).padStart(2, "0");
-      t += (t ? " &nbsp; " : "") + "Al ".concat(d.getFullYear() + 1, " <b>").concat(z(Math.floor(s / 3600)), ":").concat(z(Math.floor(s / 60) % 60), ":").concat(z(s % 60), "</b>");
-    } else if (st.mid && d.getMonth() === 0 && d.getDate() === 1 && d.getHours() < 1) t += (t ? " &nbsp; " : "") + "<b>Buon anno!</b>";
+    if (k && k.on && k.t) {
+      const s = Math.ceil((k.t - Date.now() - skew) / 1e3), z = (x) => String(x).padStart(2, "0"), g = Math.floor(s / 86400);
+      // Allo scadere resta "adesso!" per dieci minuti, poi sparisce.
+      const v = s > 0 ? (g ? g + " g " : "") + z(Math.floor(s / 3600) % 24) + ":" + z(Math.floor(s / 60) % 60) + ":" + z(s % 60) : s > -600 ? "adesso!" : "";
+      if (v) t += (t ? " &nbsp; " : "") + (k.label ? esc(k.label.replace(/:$/, "")) + ": " : "") + "<b>" + v + "</b>";
+    }
     if (e.innerHTML !== t) e.innerHTML = t;
   }, overlay = function() {
     const o = $("ov"), s = st.show;
@@ -5483,7 +5497,7 @@ var __spreadValues = (a, b) => {
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   const SM = "L'Italia|L'Italia\n'A piccerella|La bambina\n'A jatta|La gatta\n'O puorco|Il maiale\n'A mano|La mano\nChella ca guarda 'nterra|Quella che guarda a terra\n'O vasetto|Il vasetto\n'A Maronna|La Madonna\n'A figliata|La figliolanza\n'E fasule|I fagioli\n'E suricille|I topolini\n'O surdato|Il soldato\nSant'Antonio|Sant'Antonio\n'O 'mbriaco|L'ubriaco\n'O guaglione|Il ragazzo\n'O culo|Il sedere\n'A disgrazia|La disgrazia\n'O ssanghe|Il sangue\n'A resata|La risata\n'A festa|La festa\n'A femmena annura|La donna nuda\n'O pazzo|Il pazzo\n'O scemo|Lo scemo\n'E gguardie|Le guardie\nNatale|Natale\nNanninella|Annina\n'O cantero|Il vaso da notte\n'E zizze|Il seno\n'O pate d' 'e criature|Il padre dei bambini\n'E ppalle d' 'o tenente|Le palle del tenente\n'O padrone 'e casa|Il padrone di casa\n'O capitone|Il capitone\nLl'anne 'e Cristo|Gli anni di Cristo\n'A capa|La testa\nL'aucelluzzo|L'uccellino\n'E ccastagnelle|Le nacchere\n'O monaco|Il frate\n'E mmazzate|Le botte\n'A funa 'nganna|La corda al collo\n'A paposcia|L'ernia\n'O curtiello|Il coltello\n'O ccafè|Il caffè\n'Onna Pereta fore 'o barcone|Donna Pereta al balcone\n'E ccancelle|La prigione\n'O vvino buono|Il vino buono\n'E denare|I soldi\n'O muorto|Il morto\n'O muorto che parla|Il morto che parla\n'O piezzo 'e carne|Il pezzo di carne\n'O ppane|Il pane\n'O ciardino|Il giardino\n'A mamma|La mamma\n'O viecchio|Il vecchio\n'O cappiello|Il cappello\n'A museca|La musica\n'A caruta|La caduta\n'O scartellato|Il gobbo\n'O paccotto|Il pacchetto\n'E pile|I peli\n'O lamento|Il lamento\n'O cacciatore|Il cacciatore\n'O muorto acciso|Il morto ammazzato\n'A sposa|La sposa\n'A sciammeria|La marsina\n'O chianto|Il pianto\n'E ddoie zetelle|Le due zitelle\n'O totaro int' 'a chitarra|Il totano nella chitarra\n'A zuppa cotta|La zuppa cotta\nSott'e 'ncoppa|Sottosopra\n'O palazzo|Il palazzo\nL'ommo 'e merda|L'uomo senza valore\n'A meraviglia|La meraviglia\n'O spitale|L'ospedale\n'A rotta|La grotta\nPullecenella|Pulcinella\n'A funtana|La fontana\n'E riavulille|I diavoletti\n'A bella figliola|La bella ragazza\n'O mariuolo|Il ladro\n'A vocca|La bocca\n'E sciure|I fiori\n'A tavula 'mbandita|La tavola imbandita\n'O maletiempo|Il maltempo\n'A cchiesa|La chiesa\nLl'aneme d' 'o priatorio|Le anime del purgatorio\n'A puteca|La bottega\n'E perucchie|I pidocchi\n'E casecavalle|I caciocavalli\n'A vecchia|La vecchia\n'A paura|La paura".split("\n").map((x) => x.split("|"));
   const PZ = [["ambo", "Ambo"], ["terna", "Terna"], ["quaterna", "Quaterna"], ["cinquina", "Cinquina"], ["tombola", "Tombola"], ["tombolino", "Tombolino"]];
-  const fresh = () => ({ rev: 0, n: [], mode: "app", cards: 0, price: 0, pct: { ambo: 10, terna: 15, quaterna: 20, cinquina: 25, tombolino: 0 }, win: {}, msg: "", smorfia: true, mid: true, show: null });
+  const fresh = () => ({ rev: 0, n: [], mode: "app", cards: 0, price: 0, pct: { ambo: 10, terna: 15, quaterna: 20, cinquina: 25, tombolino: 0 }, win: {}, msg: "", smorfia: true, cd: { on: false, label: "", t: 0 }, show: null });
   const ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   const clean = (c) => String(c || "").toUpperCase().replace(/[^A-Z2-9]/g, "").slice(0, 8);
   const LS = (k, v) => {
@@ -5550,7 +5564,7 @@ var __spreadValues = (a, b) => {
     } catch (e) {
     }
   }
-  const hello=()=>{if(display){if(isHost()){if(owner&&Date.now()-lastSeen>12000)owner="";showTools();report()}}else if(!released)send({t:"h",rev:st.rev,v:tvVoices,take:taking})};
+  const hello=()=>{if(display){if(isHost()){if(owner&&Date.now()-lastSeen>12000)owner="";showTools();report()}}else if(!released)send({t:"h",rev:st.rev,v:tvVoices,take:taking,now:Date.now()})};
   async function got(m) {
     let o;
     try {
@@ -5570,6 +5584,7 @@ var __spreadValues = (a, b) => {
         if(owner!==o.f&&(!owner||o.take||Date.now()-lastSeen>12000)){stopAuto();owner=o.f;$("pair").hidden=true;showTools()}
         if(owner===o.f){
           lastSeen=Date.now();
+          if(o.now)skew=o.now-Date.now();
           if(st.rev>o.rev)send({t:"restore",to:owner,s:st});
         }
         report(o.v!==voiceKey());
@@ -5774,9 +5789,11 @@ var __spreadValues = (a, b) => {
   $("smo").onchange = (e) => save((s) => {
     s.smorfia = e.target.checked;
   });
-  $("mid").onchange = (e) => save((s) => {
-    s.mid = e.target.checked;
-  });
+  // La scadenza viaggia come istante assoluto: il fuso orario della TV non conta.
+  const setCd = (p) => save((s) => { s.cd = Object.assign({ on: false, label: "", t: 0 }, s.cd, p); });
+  $("cdOn").onchange = (e) => setCd({ on: e.target.checked });
+  $("cdLabel").onchange = (e) => setCd({ label: e.target.value.trim() });
+  $("cdAt").onchange = (e) => setCd({ t: e.target.value ? new Date(e.target.value).getTime() || 0 : 0 });
   $("new").onclick = () => ask("Iniziare una nuova partita? Numeri e vincitori si azzerano, prezzi e quote restano.", false, () => {
     stopAuto();
     save((s) => {
@@ -5866,7 +5883,7 @@ const colors=['red','deep','cell','sun','white','ball','idle'];
 const base={talk:false,out:'tv',wins:true,speaker:'',seq:'num,dig,it,num',custom:false,numRep:1,allRep:1,gap:350,cellSpeaker:'',volume:100,rate:92,pitch:100,zoom:100,big:100,plain:false,anim:true,recent:true,awards:true,tools:true};
 function palette(i){const p={};colors.forEach((k,j)=>p[k]=themes[i][j+1]);return p}
 const prefs=()=>Object.assign({},base,palette(0),st.opts);
-let released=false,taking=false,tvVoices='',speechT=null,speakT=null,sayT=null,talking=false,job=0,nextAt=0,ttsDead=false,okPressed=false,voiceTip=false,deadSeen=false,utter=null,unlockU=null,noteT=null,tipT=null,lastDraw=-1e4,pairTouched=false,unlocked=false;let lastAck=-1,ready=false,owner='',info={},speechNote='',screenNote='',command='',nonce='',lastSeen=0;
+let released=false,taking=false,tvVoices='',speechT=null,speakT=null,sayT=null,talking=false,skew=0,job=0,nextAt=0,ttsDead=false,okPressed=false,voiceTip=false,deadSeen=false,utter=null,unlockU=null,noteT=null,tipT=null,lastDraw=-1e4,pairTouched=false,unlocked=false;let lastAck=-1,ready=false,owner='',info={},speechNote='',screenNote='',command='',nonce='',lastSeen=0;
 const panes=[$('play'),$('prizes'),$('remote')];
 const tabs=Array.from(document.querySelectorAll('#nav button'));
 function tab(i){panes.forEach((p,j)=>p.hidden=i!==j);tabs.forEach((b,j)=>b.classList.toggle('active',i===j));window.scrollTo(0,0)}
@@ -5877,7 +5894,7 @@ $('colors').innerHTML=colors.map((k,i)=>'<label>'+['Sfondo','Premi','Caselle','E
 function slider(k,label,min,max){return '<label>'+label+' <output id="out'+k+'"></output><input type="range" min="'+min+'" max="'+max+'" step="1" data-opt="'+k+'"></label>'}
 $('sliders').innerHTML=slider('volume','Volume',0,100)+slider('rate','Velocità',55,165)+slider('pitch','Tono',50,160);
 $('screenOpts').innerHTML='<div class="f">'+slider('zoom','Numeri del tabellone',75,119)+slider('big','Ultimo numero',75,120)+'</div>'+['plain','anim','recent','awards','tools'].map((k,i)=>'<label class="ck"><input type="checkbox" data-opt="'+k+'">'+['Caratteri semplici','Animazione dell\'estrazione','Ultimi cinque numeri','Pannello dei premi','Pulsanti sulla TV'][i]+'</label>').join('');
-for(const k of ['smo','mid'])$('screenOpts').appendChild($(k).parentNode);
+for(const k of ['smo'])$('screenOpts').appendChild($(k).parentNode);
 function change(p){if(save(s=>{s.opts=Object.assign(prefs(),p)})){voiceList();voiceHint()}}
 const fields=Array.from(document.querySelectorAll('[data-opt]'));
 fields.forEach(e=>{
